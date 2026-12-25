@@ -2,9 +2,12 @@
 
 ## Delivery
 
-Build in Tableau Desktop from `tableau/data/`. Use `orders_fact.parquet` as the primary order fact
-and the supplied CSV output tables as supplemental dimensions and reconciled metrics. Tableau Desktop
-requires visual layout and dashboard assembly after connecting the extracts.
+Build in Tableau Desktop from `tableau/data/`. Use `orders_fact.csv` or `orders_fact.parquet` as the
+primary order fact and the supplied CSV output tables as separate supplemental sources. Tableau
+Desktop requires visual layout and dashboard assembly after connecting the extracts.
+
+Do not use the static PNG/HTML preview as a Tableau deliverable. Native `.twb` and `.twbx`
+workbooks must be saved from Tableau Desktop or a genuine Tableau-generated template.
 
 ## Page 1 — Executive Overview
 

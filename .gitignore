@@ -3,6 +3,6 @@ __pycache__/
 .pytest_cache/
 .env
 *.duckdb
+*.twbr
+~*.twbr
 tableau/data/orders_fact.csv
-tableau/Zippto_Night_Owl.twb
-tableau/Zippto_Night_Owl.twbx

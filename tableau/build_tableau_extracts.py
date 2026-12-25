@@ -47,6 +47,7 @@ def copy_output_tables() -> None:
         "profitability/cm_by_city.csv",
         "profitability/cm_by_hour.csv",
         "profitability/cm_by_store_night.csv",
+        "profitability/cm_by_week.csv",
         "profitability/night_negative_cm_share.csv",
         "profitability/night_revenue_vs_opex.csv",
         "unit_economics/daypart_unit_economics.csv",
@@ -171,6 +172,9 @@ def main() -> None:
     )
     orders["week_label"] = orders["created_at_ist"].dt.strftime("%Y-%m-%d")
     orders.to_parquet(DATA_ROOT / "orders_fact.parquet", index=False)
+    # Tableau Desktop/2026.1 can connect reliably to text files. This CSV is intentionally
+    # local-only and excluded by .gitignore; the 20 MB Parquet remains the compact rebuild artifact.
+    orders.to_csv(DATA_ROOT / "orders_fact.csv", index=False)
 
     store_nights = orders[
         orders["post_launch"] & orders["night_enabled"]

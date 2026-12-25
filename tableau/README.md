@@ -20,15 +20,20 @@ The script prints reconciliation totals and creates/refreshes every file below `
 
 ## Tableau Desktop
 
-No invalid `.twb` or `.twbx` shell is committed. Tableau Desktop should open a workbook only after
-creating it from the prepared extracts. Connect to `tableau/data/`:
+No valid `.twb` or `.twbx` is currently committed. A native workbook could not be fabricated safely
+from Tableau XML in this environment. Tableau Public 2026.1 rejected generated XML, and no genuine
+Zippto template was available. Follow [TABLEAU_DESKTOP_HANDOFF.md](./TABLEAU_DESKTOP_HANDOFF.md)
+to create the workbook in Tableau Desktop.
 
-1. Use `orders_fact.parquet` as the primary order fact.
-2. Add `store_night_fact.csv`, `experiment_summary.csv`, `weekly_novelty_effect.csv`,
-   `cohort_retention_long.csv`, forecast CSVs, and break-even/profitability tables.
-3. Build the four dashboards from `DASHBOARD_SPEC.md`.
-4. Add City, Week, Hour band, and Experiment group filters.
-5. Re-save the workbook as a local `.twbx`.
+See [NATIVE_WORKBOOK_STATUS.md](./NATIVE_WORKBOOK_STATUS.md) for the exact software version,
+validation findings, and why no fake native workbook is committed.
+
+The native files must be named:
+
+- `tableau/Zippto_Night_Owl.twb`
+- `tableau/Zippto_Night_Owl.twbx`
+
+The old static HTML/PNG preview is optional and is not a substitute for Tableau.
 
 ## Judge-friendly browser preview
 
