@@ -1,0 +1,3 @@
+daypart,orders,store_nights,zero_order_store_nights,gross_net_revenue,refund_revenue_reversal,net_revenue_after_refunds,rider_cost,packaging_cost,night_store_cost,unallocated_store_cost,contribution_margin,cm_per_order
+day,144383,0,0,20067264.7592,-332507.527,19734757.232200004,5026270.0,1010681.0,0.0,0.0,13697806.2322,94.87132302417875
+night,29343,896,0,3336581.5704,-83588.7602,3252992.8102,1701894.0,205401.0,2060800.0,0.0,-715102.1897999999,-24.370452571311723

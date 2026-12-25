@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+*.duckdb
+tableau/data/orders_fact.csv
+tableau/Zippto_Night_Owl.twb
+tableau/Zippto_Night_Owl.twbx

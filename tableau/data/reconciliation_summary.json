@@ -1,0 +1,17 @@
+{
+  "source_delivered_rows": 316981,
+  "source_distinct_delivered_orders": 316981,
+  "net_gmv_all_periods": 176240813.7,
+  "night_orders_post_launch": 29343,
+  "night_share_post_launch_pct": 16.890390615106547,
+  "aov_post_launch": 558.3724108078238,
+  "night_store_fixed_cost_post_launch": 2060800.0,
+  "derived_night_cm_per_order": -24.370452571311723,
+  "existing_night_cm_per_order": -24.370452571311723,
+  "existing_day_cm_per_order": 94.87132302417875,
+  "existing_cm_worst_city": "Hyderabad",
+  "existing_cm_worst_store": "SHYD02",
+  "refund_reversal_rows": 10055,
+  "refund_reversal_distinct_base_orders": 10005,
+  "breakeven_cities": 4
+}

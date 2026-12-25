@@ -1,0 +1,3 @@
+experiment_group,night_customers,repeat_purchasers,repeat_rate_pct,subsequent_orders_per_user
+control,4426,3685,83.25802078626299,2.070266606416629
+free_delivery,4542,4002,88.11096433289299,2.468516072214883
