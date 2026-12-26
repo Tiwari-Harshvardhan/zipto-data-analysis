@@ -7,4 +7,4 @@ ask_the_data_agent/data/chat_history.sqlite3*
 *.twbr
 ~*.twbr
 tableau/data/orders_fact.csv
-.env
+ask_the_data_agent/.env

@@ -2,7 +2,8 @@ import os
 from dataclasses import dataclass
 
 from dotenv import load_dotenv
-from openai import OpenAI, APIError, APITimeoutError, RateLimitError
+from openai import (OpenAI, APIError, APIConnectionError, APIStatusError,
+                    APITimeoutError, RateLimitError)
 
 
 load_dotenv()
@@ -44,7 +45,7 @@ class OpenRouterClient:
         self._client = None
 
     def is_configured(self) -> bool:
-        return bool(self.config.api_key)
+        return bool(self.config.api_key and not self.config.api_key.startswith("PASTE_YOUR_"))
 
     def chat(self, system_prompt: str, user_prompt: str) -> str:
         if not self.is_configured():
@@ -85,6 +86,17 @@ class OpenRouterClient:
             raise LLMUnavailableError(
                 "OpenRouter is currently rate-limited. Please wait briefly and retry."
             ) from exc
+        except APIConnectionError as exc:
+            raise LLMUnavailableError("Could not connect to OpenRouter. Check connectivity and retry.") from exc
+        except APIStatusError as exc:
+            messages = {
+                401: "OpenRouter rejected the API key. Check the configured key.",
+                402: "OpenRouter reports insufficient credits.",
+                403: "OpenRouter denied this request for the configured account or model.",
+            }
+            raise LLMUnavailableError(messages.get(
+                exc.status_code, "OpenRouter or its model provider could not complete the request."
+            )) from exc
         except APIError as exc:
             raise LLMUnavailableError("OpenRouter could not complete the request. Please retry.") from exc
         except Exception as exc:

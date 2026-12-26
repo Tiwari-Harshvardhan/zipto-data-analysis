@@ -29,6 +29,6 @@ class ConversationHistory:
             lines.append(
                 f"Turn {index}: User: {turn.question}\n"
                 f"Assistant: {turn.answer[:700]}"
-                + (f"\nCompact result: {turn.result_summary[:500]}" if turn.result_summary else "")
+                + (f"\nAnalysis context: {turn.result_summary[:1800]}" if turn.result_summary else "")
             )
         return "\n\n".join(lines)

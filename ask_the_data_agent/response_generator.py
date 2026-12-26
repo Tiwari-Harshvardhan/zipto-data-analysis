@@ -8,3 +8,7 @@ def compact_result_summary(df) -> str:
     if df is None or getattr(df, "empty", True):
         return "No matching records"
     return f"{len(df)} row(s); columns: {', '.join(str(column) for column in df.columns)}"
+
+
+def csv_export(df):
+    return df.to_csv(index=False).encode("utf-8-sig")

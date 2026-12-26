@@ -1,15 +1,16 @@
+"""Model-directed, bounded analytical query workflow."""
+from dataclasses import dataclass, field
+import json
+import math
 import re
-from dataclasses import dataclass
 
 import pandas as pd
 
-from db import execute_sql
+from catalog import get_catalog
+from db import connect_readonly, execute_sql
 from llm_client import LLMConfigurationError, LLMUnavailableError, OpenRouterClient
-from metrics import METRIC_DEFINITIONS
-from response_generator import compact_result_markdown, compact_result_summary
-from schema_context import BUSINESS_CONTEXT, build_schema_context
+from schema_context import build_schema_context
 from sql_guard import validate_sql
-
 
 QUICK_PROMPTS = (
     "Which city has the worst night profitability?",
@@ -18,6 +19,8 @@ QUICK_PROMPTS = (
     "Which hour is the most profitable?",
     "What happens if delivery fees are restored?",
 )
+MAX_STEPS = 5
+PREVIEW_ROWS = 60
 
 
 @dataclass(frozen=True)
@@ -28,174 +31,226 @@ class AgentResult:
     assumptions: str
     chart_kind: str
     df: pd.DataFrame | None = None
+    queries: list = field(default_factory=list)
+    sources: list = field(default_factory=list)
+    methodology: str = ""
 
 
-def route_prompt(question: str) -> str:
-    q = question.lower()
-    if "worst" in q or "city" in q and "profit" in q:
-        return "night_profitability"
-    if "free delivery" in q or "experiment" in q or "lift" in q:
-        return "free_delivery_lift"
-    if "refund" in q:
-        return "night_refund_rate"
-    if "hour" in q and ("profitable" in q or "profitability" in q):
-        return "hour_profitability"
-    if "delivery fee" in q or "fee" in q:
-        return "fee_restoration"
-    return "night_refund_rate"
+def parse_action(text):
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|```\s*$", "", text, flags=re.I).strip()
+    value = json.loads(text)
+    if not isinstance(value, dict):
+        raise ValueError("Expected a JSON object.")
+    return value
 
 
-def deterministic_answer(question: str) -> AgentResult:
-    return AgentResult(
-        "Live LLM analysis is not available. "
-        "Configure OPENROUTER_API_KEY and retry; fixed SQL fallbacks are disabled.",
-        "",
-        "Configuration",
-        "No data was queried.",
-        "none",
-    )
-
-
-def _extract_sql(text: str) -> str:
-    stripped = text.strip()
-    fence = re.search(r"```(?:sql)?\s*(.*?)```", stripped, re.I | re.S)
-    if fence:
-        stripped = fence.group(1).strip()
-    return stripped.strip().rstrip(";")
-
-
-def _infer_chart(df: pd.DataFrame | None) -> str:
+def chart_kind(df):
     if df is None or df.empty or len(df.columns) < 2:
         return "none"
-    first = str(df.columns[0]).lower()
-    numeric = [
-        column for column in df.columns[1:]
-        if pd.api.types.is_numeric_dtype(df[column])
-    ]
+    numeric = [c for c in df.columns[1:] if pd.api.types.is_numeric_dtype(df[c])]
     if not numeric:
         return "none"
-    if any(token in first for token in ("date", "week", "hour", "month", "year")):
+    first = str(df.columns[0]).lower()
+    if any(word in first for word in ("date", "week", "hour", "month", "year")):
         return "line"
-    return "comparison" if len(df) <= 30 else "bar"
+    return "comparison" if len(df) <= 30 else "none"
 
 
-def ask(question: str, history_context: str = "", llm_client: OpenRouterClient | None = None) -> AgentResult:
+def source_names(sql):
+    return sorted(name for name in get_catalog()
+                  if re.search(r"(?<![\w])" + re.escape(name) + r"(?![\w])", sql, re.I))
+
+
+def evidence_for(sql, df):
+    sources = source_names(sql)
+    catalog = get_catalog()
+    used_columns = {
+        name: [column for column in catalog[name].columns
+               if re.search(r"(?<![\w])" + re.escape(column) + r"(?![\w])", sql, re.I)]
+        for name in sources
+    }
+    return {
+        "sql": sql,
+        "sources": sources,
+        "source_columns": used_columns,
+        "columns": list(map(str, df.columns)),
+        "row_count": len(df),
+        "preview": json.loads(df.head(PREVIEW_ROWS).to_json(orient="records", date_format="iso")),
+    }
+
+
+NUMBER = re.compile(r"(?<![\w])[-−]?₹?\d[\d,]*(?:\.\d+)?(?![\w])")
+
+
+def unsupported_numbers(answer, evidence):
+    """Flag numeric claims absent from returned data or standard cost assumptions."""
+    values = [0.22, 22.0, 7.0, 2300.0]
+    def collect(value):
+        if isinstance(value, bool) or value is None:
+            return
+        if isinstance(value, (float, int)) and math.isfinite(value):
+            values.append(float(value))
+        elif isinstance(value, str):
+            for match in NUMBER.finditer(value):
+                values.append(float(match.group().replace(",", "").replace("₹", "").replace("−", "-")))
+        elif isinstance(value, dict):
+            for item in value.values():
+                collect(item)
+        elif isinstance(value, list):
+            for item in value:
+                collect(item)
+    for item in evidence:
+        collect(item["preview"])
+        values.append(float(item["row_count"]))
+    missing = []
+    for match in NUMBER.finditer(answer):
+        token = match.group().replace(",", "").replace("₹", "").replace("−", "-")
+        number = float(token)
+        decimals = len(token.split(".")[1]) if "." in token else 0
+        tolerance = 0.5 * 10 ** -decimals + 1e-9
+        percentage = answer[match.end():].lstrip().startswith("%")
+        candidates = [v * 100 for v in values] if percentage else values
+        if not any(abs(number - v) <= tolerance for v in candidates):
+            missing.append(match.group())
+    return missing
+
+
+def ask(question, history_context="", llm_client=None):
     client = llm_client or OpenRouterClient()
     if not client.is_configured():
-        return AgentResult(
-            "OpenRouter is not configured. Add OPENROUTER_API_KEY to your local .env file.",
-            "",
-            "Configuration",
-            "No data was queried.",
-            "none",
-        )
+        return AgentResult("Configure OPENROUTER_API_KEY to use the AI analyst.",
+                           "", "Configuration", "No analysis was run.", "none")
+    if not question.strip():
+        return AgentResult("Please enter an analytical question.", "", "Question",
+                           "No analysis was run.", "none")
 
-    schema_context = build_schema_context()
-    sql_system = (
-        "You are a senior CFO data analyst. Generate exactly one read-only DuckDB "
-        "SQL SELECT or WITH query for the user's analytical question. "
-        "Use only the supplied allowlisted logical table and column names. "
-        "Select explicit columns, never SELECT *. "
-        "If the question is ambiguous or lacks a necessary population/time period, "
-        "reply only with CLARIFY: followed by one concise clarification question. "
-        "Otherwise return SQL only, with no markdown, explanation or extra text."
+    preferred = set()
+    def make_context():
+        schema = build_schema_context(question, history_context, preferred)
+        return (f"QUESTION:\n{question}\n\nCONVERSATION:\n{history_context or 'None'}"
+                f"\n\nDATA CATALOG AND DEFINITIONS:\n{schema}")
+
+    context = make_context()
+    system = (
+        "You are a business data analyst using DuckDB. Return one JSON object. "
+        "Use the catalog to identify evidence for the question. Treat conversation "
+        "as context, and resolve references only when relevant. Never ask which "
+        "dataset to use when the catalog answers that. Use explicit columns and "
+        "registered table names. Calculate totals and ratios in SQL. "
+        "For what-if questions distinguish observed values and assumptions. "
+        "Prefer matching published aggregates, then canonical cleaned facts. "
+        "The catalog lists every source; detailed schemas are provided for likely "
+        "matches. Request additional schemas if needed before writing SQL. "
+        "Do not invent numbers or claim causal effects from historical data."
     )
-
-    sql_prompt = (
-        f"CURRENT USER QUESTION:\n{question}\n\n"
-        f"CONVERSATION CONTEXT:\n{history_context or 'No previous conversation turns.'}\n\n"
-        f"{BUSINESS_CONTEXT}\n\n"
-        f"AVAILABLE SCHEMA:\n{schema_context}"
+    action_instruction = (
+        'Choose {"action":"query","sql":"SELECT ...","purpose":"short description"} '
+        'or {"action":"inspect","tables":["table_name"]} to see more schemas, '
+        'or {"action":"answer"} if existing results suffice, or '
+        '{"action":"clarify","message":"one necessary question"} if the business '
+        'request is genuinely ambiguous. Return JSON only.'
     )
-
+    evidence, feedback, last_df = [], "", None
+    con = None
     try:
-        generated = client.chat(sql_system, sql_prompt)
-    except (LLMConfigurationError, LLMUnavailableError) as exc:
-        return AgentResult(str(exc), "", "LLM unavailable", "No data was queried.", "none")
-
-    if generated.upper().startswith("CLARIFY:"):
-        return AgentResult(generated.split(":", 1)[1].strip(), "", "Clarification needed",
-                           "No assumptions were applied.", "none")
-
-    sql = _extract_sql(generated)
-    last_error = ""
-    guard = validate_sql(sql)
-
-    for repair_attempt in range(3):
-        if guard.approved:
-            try:
-                relation, con = execute_sql(guard.approved_sql)
-                try:
-                    df = relation.df()
-                finally:
-                    con.close()
-            except Exception as exc:
-                last_error = str(exc).split("\n")[0][:300]
-            else:
-                break
-        else:
-            last_error = guard.rejected_reason or "SQL validation failed."
-
-        if repair_attempt >= 2:
-            return AgentResult(
-                "I could not safely execute a valid query after two correction attempts. "
-                f"The final SQL was rejected or failed: {last_error}",
-                guard.approved_sql if guard.approved else sql,
-                "SQL repair stopped",
-                "No unapproved SQL was executed.",
-                "none",
-            )
-
-        repair_prompt = (
-            f"Correct the previous SQL for this question:\n{question}\n\n"
-            f"Previous SQL:\n{sql}\n\n"
-            f"Database or validation error:\n{last_error}\n\n"
-            f"{BUSINESS_CONTEXT}\n\n"
-            f"AVAILABLE SCHEMA:\n{schema_context}\n\n"
-            "Return exactly one corrected DuckDB SELECT or WITH query only."
-        )
+        plan = client.chat(system, context + "\n\nIdentify the requested metrics, "
+                           "scope, relevant sources and assumptions. Return JSON "
+                           'with keys "metric", "scope", "sources", "assumptions".')
         try:
-            generated = client.chat(sql_system, repair_prompt)
-        except (LLMConfigurationError, LLMUnavailableError) as exc:
-            return AgentResult(str(exc), "", "LLM unavailable", "No data was queried.", "none")
-        sql = _extract_sql(generated)
-        guard = validate_sql(sql)
-    else:
-        df = None
-
-    if df is None:
-        df = pd.DataFrame()
-
-    interpretation_system = (
-        "You are Zippto's CFO analytics interpreter. Produce a concise, evidence-based "
-        "executive answer. State direct findings, key numbers, business meaning, "
-        "comparisons/trends and limitations. Never invent values not present in the result. "
-        "Distinguish correlation from causation and experiment ITT evidence from individual behavior. "
-        "If the result is empty, state that no matching records were found."
-    )
-    interpretation_prompt = (
-        f"ORIGINAL USER QUESTION:\n{question}\n\n"
-        f"EXECUTED SQL:\n{guard.approved_sql}\n\n"
-        f"{BUSINESS_CONTEXT}\n\n"
-        f"ACTUAL QUERY RESULT:\n{compact_result_markdown(df)}"
-    )
-    try:
-        answer = client.chat(interpretation_system, interpretation_prompt)
+            plan = parse_action(plan)
+        except (ValueError, TypeError):
+            plan = {"note": "Plan format was unavailable; use the catalog directly."}
+        planned = plan.get("sources", [])
+        if isinstance(planned, list):
+            preferred.update(name for name in planned if isinstance(name, str))
+            if preferred:
+                context = make_context()
+        for _ in range(MAX_STEPS):
+            response = client.chat(system, context + "\n\nPLAN:\n" + json.dumps(plan)
+                                   + "\n\nRESULTS:\n" + json.dumps(evidence, default=str)
+                                   + "\n\nFEEDBACK:\n" + feedback + "\n\n" + action_instruction)
+            try:
+                action = parse_action(response)
+            except (ValueError, TypeError):
+                feedback = "The response was not a JSON object. Follow the requested format."
+                continue
+            kind = action.get("action")
+            if kind == "inspect":
+                requested = action.get("tables", [])
+                if isinstance(requested, list):
+                    preferred.update(name for name in requested if isinstance(name, str))
+                    context = make_context()
+                feedback = "Additional requested schemas are now included when available."
+                continue
+            if kind == "clarify" and not evidence:
+                return AgentResult(str(action.get("message", "Please clarify the business scope.")),
+                                   "", "Clarification", "No query was run.", "none")
+            if kind == "answer" and evidence:
+                break
+            if kind != "query" or not isinstance(action.get("sql"), str):
+                feedback = "Provide a query before answering, or a necessary clarification."
+                continue
+            guard = validate_sql(action["sql"])
+            if not guard.approved:
+                feedback = "The proposed query was not accepted. Generate a corrected analytical query."
+                continue
+            sql = guard.approved_sql
+            try:
+                if con is None:
+                    con = connect_readonly()
+                relation, _ = execute_sql(sql, connection=con)
+                last_df = relation.df()
+            except Exception as exc:
+                feedback = "Query execution failed: " + str(exc).split("\n")[0][:180]
+                continue
+            evidence.append(evidence_for(sql, last_df))
+            feedback = "Inspect the results. Query again if additional evidence is needed."
+        if not evidence:
+            return AgentResult("I could not obtain a usable query result within the analysis limit. "
+                               "Please clarify the question or try again.", "", "Analysis incomplete",
+                               feedback or "No usable results.", "none")
+        if all(item["row_count"] == 0 for item in evidence):
+            answer = "No matching records were found for the requested scope."
+        else:
+            final_system = (
+                "You are a CFO analyst. Answer using only the supplied query evidence. "
+                "Give the direct finding, key numbers, method and limitations as appropriate. "
+                "Never invent numerical results. Label assumptions and static scenarios. "
+                "Use numeric values explicitly present in the evidence. If a derived value "
+                "is absent, describe the relationship without giving a number. "
+                "If evidence is incomplete, say so. Results may be previews of larger tables."
+            )
+            final_prompt = (context + "\n\nPLAN:\n" + json.dumps(plan) + "\n\nEVIDENCE:\n"
+                            + json.dumps(evidence, default=str))
+            try:
+                answer = client.chat(final_system, final_prompt)
+                missing = unsupported_numbers(answer, evidence)
+                if missing:
+                    answer = client.chat(final_system, final_prompt + "\n\nRevise the answer. "
+                                         "These numbers were not found in the evidence: "
+                                         + ", ".join(missing))
+                    if unsupported_numbers(answer, evidence):
+                        answer = ("The queries completed, but I could not verify the numerical "
+                                  "claims in the generated explanation. Inspect the result table "
+                                  "and query evidence below.")
+            except (LLMConfigurationError, LLMUnavailableError) as exc:
+                answer = f"The queries completed, but the explanation is unavailable. {exc}"
+        sources = sorted({s for item in evidence for s in item["sources"]})
+        return AgentResult(answer, evidence[-1]["sql"], str(plan.get("metric", "Analysis")),
+                           "; ".join(map(str, plan.get("assumptions", [])))
+                           if isinstance(plan.get("assumptions"), list)
+                           else str(plan.get("assumptions", "")),
+                           chart_kind(last_df), last_df, evidence, sources,
+                           "Model-planned analysis using the listed queries and their results.")
     except (LLMConfigurationError, LLMUnavailableError) as exc:
-        answer = (
-            "The query executed, but the final interpretation could not be generated: "
-            f"{exc}"
-        )
-
-    return AgentResult(
-        answer=answer,
-        sql=guard.approved_sql,
-        metric_name="Data-derived CFO analysis",
-        assumptions=BUSINESS_CONTEXT,
-        chart_kind=_infer_chart(df),
-        df=df,
-    )
+        return AgentResult(str(exc), "", "AI unavailable", "Analysis could not be completed.", "none",
+                           queries=evidence)
+    finally:
+        if con is not None:
+            con.close()
 
 
-def ask_llm(question: str) -> AgentResult | None:
+def ask_llm(question):
     return ask(question)

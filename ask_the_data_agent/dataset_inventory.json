@@ -1,0 +1,1857 @@
+{
+  "anomalous_spikes": {
+    "name": "anomalous_spikes",
+    "path": "outputs/forecast_night_demand/anomalous_spikes.csv",
+    "layer": "aggregate",
+    "description": "City and date night-order observations flagged as spikes.",
+    "columns": {
+      "city": "VARCHAR",
+      "ds": "DATE",
+      "night_orders": "DOUBLE",
+      "z_score": "DOUBLE"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "breakeven_by_city": {
+    "name": "breakeven_by_city",
+    "path": "outputs/breakeven/breakeven_by_city.csv",
+    "layer": "aggregate",
+    "description": "City averages and break-even orders per store-night.",
+    "columns": {
+      "city": "VARCHAR",
+      "night_enabled_stores": "BIGINT",
+      "night_orders": "BIGINT",
+      "avg_gmv": "DOUBLE",
+      "avg_discount": "DOUBLE",
+      "avg_delivery_fee": "DOUBLE",
+      "avg_rider_cost": "DOUBLE",
+      "net_revenue": "DOUBLE",
+      "cm_before_store_total": "DOUBLE",
+      "actual_orders_per_store_night": "DOUBLE",
+      "var_cm_per_order": "DOUBLE",
+      "fixed_night_store_cost": "DOUBLE",
+      "breakeven_orders_exact": "DOUBLE",
+      "breakeven_orders_ceil": "DOUBLE"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "breakeven_by_store": {
+    "name": "breakeven_by_store",
+    "path": "outputs/breakeven/breakeven_by_store.csv",
+    "layer": "aggregate",
+    "description": "Store-level unit economics and break-even order requirements.",
+    "columns": {
+      "store_id": "VARCHAR",
+      "city": "VARCHAR",
+      "night_orders": "BIGINT",
+      "avg_gmv": "DOUBLE",
+      "avg_discount": "DOUBLE",
+      "avg_delivery_fee": "DOUBLE",
+      "avg_rider_cost": "DOUBLE",
+      "net_revenue": "DOUBLE",
+      "rider_cost_total": "DOUBLE",
+      "packaging_cost_total": "DOUBLE",
+      "cm_before_store_total": "DOUBLE",
+      "actual_orders_per_night": "DOUBLE",
+      "var_cm_per_order": "DOUBLE",
+      "fixed_night_store_cost": "DOUBLE",
+      "breakeven_orders_exact": "DOUBLE",
+      "breakeven_orders_ceil": "DOUBLE",
+      "orders_gap_vs_breakeven": "DOUBLE",
+      "status": "VARCHAR"
+    },
+    "rows": 16,
+    "relationships": [
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "city_night_unit_economics": {
+    "name": "city_night_unit_economics",
+    "path": "outputs/unit_economics/city_night_unit_economics.csv",
+    "layer": "aggregate",
+    "description": "City night economics including refund reversals and unallocated costs.",
+    "columns": {
+      "city": "VARCHAR",
+      "night_orders": "BIGINT",
+      "store_nights": "BIGINT",
+      "zero_order_store_nights": "BIGINT",
+      "gross_net_revenue": "DOUBLE",
+      "refund_revenue_reversal": "DOUBLE",
+      "net_revenue_after_refunds": "DOUBLE",
+      "rider_cost": "DOUBLE",
+      "packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "unallocated_store_cost": "DOUBLE",
+      "contribution_margin": "DOUBLE",
+      "cm_per_order": "DOUBLE",
+      "worst_rank": "BIGINT"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "cleaned_order": {
+    "name": "cleaned_order",
+    "path": "dataset/cleaned/cleaned_order.csv",
+    "layer": "cleaned",
+    "description": "Processed order records with local time and daypart fields.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN",
+      "created_at_ist": "TIMESTAMP WITH TIME ZONE",
+      "created_at_ist_naive": "TIMESTAMP",
+      "hour": "BIGINT",
+      "is_night": "BOOLEAN",
+      "is_day": "BOOLEAN"
+    },
+    "rows": 336597,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "cleaned_with_real_orders": {
+    "name": "cleaned_with_real_orders",
+    "path": "dataset/cleaned/cleaned_with_real_orders.csv",
+    "layer": "cleaned",
+    "description": "Processed order records with test orders removed.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN",
+      "created_at_ist": "TIMESTAMP WITH TIME ZONE",
+      "created_at_ist_naive": "TIMESTAMP",
+      "hour": "BIGINT",
+      "is_night": "BOOLEAN",
+      "is_day": "BOOLEAN"
+    },
+    "rows": 335697,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "cleaning_summary": {
+    "name": "cleaning_summary",
+    "path": "dataset/processed/cleaning_summary.json",
+    "layer": "cleaned",
+    "description": "Summary counts from the order-cleaning process.",
+    "columns": {
+      "delivered_orders_count": "BIGINT",
+      "refund_rows_count": "BIGINT",
+      "unmatched_refund_base_order_ids": "BIGINT",
+      "Total duplicate rows removed": "BIGINT"
+    },
+    "rows": 1,
+    "relationships": []
+  },
+  "cm_by_city": {
+    "name": "cm_by_city",
+    "path": "outputs/profitability/cm_by_city.csv",
+    "layer": "aggregate",
+    "description": "Historical city-level day and night contribution margins.",
+    "columns": {
+      "city": "VARCHAR",
+      "night_orders": "BIGINT",
+      "night_store_nights": "BIGINT",
+      "zero_order_nights": "BIGINT",
+      "night_revenue": "DOUBLE",
+      "night_rider_cost": "DOUBLE",
+      "night_packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "night_cm": "DOUBLE",
+      "day_orders": "BIGINT",
+      "day_revenue": "DOUBLE",
+      "day_cm": "DOUBLE",
+      "total_cm": "DOUBLE",
+      "night_cm_per_order": "DOUBLE"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "cm_by_hour": {
+    "name": "cm_by_hour",
+    "path": "outputs/profitability/cm_by_hour.csv",
+    "layer": "aggregate",
+    "description": "Hourly orders, variable contribution and allocated store costs.",
+    "columns": {
+      "hour": "BIGINT",
+      "orders": "BIGINT",
+      "revenue": "DOUBLE",
+      "rider_cost": "DOUBLE",
+      "packaging_cost": "DOUBLE",
+      "cm_before_store": "DOUBLE",
+      "allocated_night_store_cost": "DOUBLE",
+      "cm_after_store": "DOUBLE",
+      "cm_per_order": "DOUBLE"
+    },
+    "rows": 22,
+    "relationships": []
+  },
+  "cm_by_store_night": {
+    "name": "cm_by_store_night",
+    "path": "outputs/profitability/cm_by_store_night.csv",
+    "layer": "aggregate",
+    "description": "Store-level historical night totals. night_cm includes fixed night-store costs.",
+    "columns": {
+      "store_id": "VARCHAR",
+      "city": "VARCHAR",
+      "night_orders": "BIGINT",
+      "store_nights": "BIGINT",
+      "zero_order_nights": "BIGINT",
+      "revenue": "DOUBLE",
+      "rider_cost": "DOUBLE",
+      "packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "night_cm": "DOUBLE",
+      "cm_per_order": "DOUBLE"
+    },
+    "rows": 16,
+    "relationships": [
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "cm_by_week": {
+    "name": "cm_by_week",
+    "path": "outputs/profitability/cm_by_week.csv",
+    "layer": "aggregate",
+    "description": "Weekly day and night profitability totals.",
+    "columns": {
+      "week_start_ist": "DATE",
+      "night_orders": "BIGINT",
+      "night_revenue": "DOUBLE",
+      "night_rider_cost": "DOUBLE",
+      "night_packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "night_cm": "DOUBLE",
+      "day_orders": "BIGINT",
+      "day_cm": "DOUBLE",
+      "night_cm_per_order": "DOUBLE"
+    },
+    "rows": 8,
+    "relationships": []
+  },
+  "cohort_retention_heatmap": {
+    "name": "cohort_retention_heatmap",
+    "path": "outputs/cohort_retention/cohort_retention_heatmap.csv",
+    "layer": "aggregate",
+    "description": "Wide presentation of weekly cohort retention.",
+    "columns": {
+      "cohort_week": "DATE",
+      "Week 0 (Launch)": "DOUBLE",
+      "Week 1": "DOUBLE",
+      "Week 2": "DOUBLE",
+      "Week 3": "DOUBLE",
+      "Week 4": "DOUBLE"
+    },
+    "rows": 9,
+    "relationships": []
+  },
+  "cohort_retention_long": {
+    "name": "cohort_retention_long",
+    "path": "outputs/cohort_retention/cohort_retention_long.csv",
+    "layer": "aggregate",
+    "description": "Cohort retention by cohort week and week lag, with observation status.",
+    "columns": {
+      "cohort_week_idx": "BIGINT",
+      "week_lag": "BIGINT",
+      "cohort_week": "DATE",
+      "cohort_size": "BIGINT",
+      "active_customers": "DOUBLE",
+      "is_observed": "BOOLEAN",
+      "retention_pct": "DOUBLE"
+    },
+    "rows": 45,
+    "relationships": []
+  },
+  "cohort_subsequent_repeats": {
+    "name": "cohort_subsequent_repeats",
+    "path": "outputs/cohort_retention/cohort_subsequent_repeats.csv",
+    "layer": "aggregate",
+    "description": "Subsequent repeat purchasing by cohort.",
+    "columns": {
+      "cohort_week_idx": "BIGINT",
+      "cohort_week": "DATE",
+      "cohort_size": "BIGINT",
+      "repeat_purchasers": "BIGINT",
+      "repeat_rate_pct": "DOUBLE",
+      "total_subsequent_orders": "BIGINT",
+      "subsequent_orders_per_user": "DOUBLE"
+    },
+    "rows": 9,
+    "relationships": []
+  },
+  "cost_rider_by_hour": {
+    "name": "cost_rider_by_hour",
+    "path": "dataset/raw/cost_rider_by_hour.csv",
+    "layer": "raw",
+    "description": "Rider cost per order by hour.",
+    "columns": {
+      "hour": "BIGINT",
+      "rider_cost_per_order": "DOUBLE"
+    },
+    "rows": 24,
+    "relationships": []
+  },
+  "cost_sheet": {
+    "name": "cost_sheet",
+    "path": "dataset/raw/cost_sheet.json",
+    "layer": "raw",
+    "description": "Financial assumptions for goods margin, packaging and nightly store costs.",
+    "columns": {
+      "gross_margin_on_goods": "DOUBLE",
+      "packaging_cost_per_order": "DOUBLE",
+      "night_store_cost_per_store_per_night_inr": "DOUBLE",
+      "notes": "VARCHAR"
+    },
+    "rows": 1,
+    "relationships": []
+  },
+  "customers": {
+    "name": "customers",
+    "path": "dataset/raw/customers.csv",
+    "layer": "raw",
+    "description": "Customer dimension with city and signup date.",
+    "columns": {
+      "customer_id": "VARCHAR",
+      "city": "VARCHAR",
+      "signup_date": "DATE"
+    },
+    "rows": 42000,
+    "relationships": [
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      }
+    ]
+  },
+  "daily_city_night_panel": {
+    "name": "daily_city_night_panel",
+    "path": "outputs/forecast_night_demand/daily_city_night_panel.csv",
+    "layer": "aggregate",
+    "description": "Historical daily night orders and anomaly statistics by city.",
+    "columns": {
+      "city": "VARCHAR",
+      "ds": "DATE",
+      "night_orders": "DOUBLE",
+      "dow": "VARCHAR",
+      "mean": "DOUBLE",
+      "std": "DOUBLE",
+      "z_score": "DOUBLE"
+    },
+    "rows": 224,
+    "relationships": []
+  },
+  "daypart_unit_economics": {
+    "name": "daypart_unit_economics",
+    "path": "outputs/unit_economics/daypart_unit_economics.csv",
+    "layer": "aggregate",
+    "description": "Day and night economics including refund reversals and fixed costs.",
+    "columns": {
+      "daypart": "VARCHAR",
+      "orders": "BIGINT",
+      "store_nights": "BIGINT",
+      "zero_order_store_nights": "BIGINT",
+      "gross_net_revenue": "DOUBLE",
+      "refund_revenue_reversal": "DOUBLE",
+      "net_revenue_after_refunds": "DOUBLE",
+      "rider_cost": "DOUBLE",
+      "packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "unallocated_store_cost": "DOUBLE",
+      "contribution_margin": "DOUBLE",
+      "cm_per_order": "DOUBLE"
+    },
+    "rows": 2,
+    "relationships": []
+  },
+  "experiment_assignment": {
+    "name": "experiment_assignment",
+    "path": "dataset/raw/experiment_assignment.csv",
+    "layer": "raw",
+    "description": "Experiment assignment at customer level, including non-ordering users.",
+    "columns": {
+      "customer_id": "VARCHAR",
+      "experiment_group": "VARCHAR",
+      "assigned_at": "DATE"
+    },
+    "rows": 42000,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      }
+    ]
+  },
+  "experiment_habit_repeats": {
+    "name": "experiment_habit_repeats",
+    "path": "outputs/cohort_retention/experiment_habit_repeats.csv",
+    "layer": "aggregate",
+    "description": "Repeat purchasing by experiment group.",
+    "columns": {
+      "experiment_group": "VARCHAR",
+      "night_customers": "BIGINT",
+      "repeat_purchasers": "BIGINT",
+      "repeat_rate_pct": "DOUBLE",
+      "subsequent_orders_per_user": "DOUBLE"
+    },
+    "rows": 2,
+    "relationships": []
+  },
+  "experiment_summary": {
+    "name": "experiment_summary",
+    "path": "outputs/experiment/experiment_summary.csv",
+    "layer": "aggregate",
+    "description": "Experiment treatment/control estimates, confidence intervals and tests by metric.",
+    "columns": {
+      "metric": "VARCHAR",
+      "treat_value": "DOUBLE",
+      "ctrl_value": "DOUBLE",
+      "diff": "DOUBLE",
+      "lift_pct": "DOUBLE",
+      "ci_low": "DOUBLE",
+      "ci_high": "DOUBLE",
+      "p_value": "DOUBLE",
+      "significant_95": "BOOLEAN",
+      "test": "VARCHAR"
+    },
+    "rows": 11,
+    "relationships": []
+  },
+  "forecast_28d_by_city_daily": {
+    "name": "forecast_28d_by_city_daily",
+    "path": "outputs/forecast_night_demand/forecast_28d_by_city_daily.csv",
+    "layer": "aggregate",
+    "description": "Daily 28-day night demand forecast by city with intervals.",
+    "columns": {
+      "city": "VARCHAR",
+      "ds": "DATE",
+      "selected_model": "VARCHAR",
+      "holdout_wape_pct": "DOUBLE",
+      "forecast_night_orders": "DOUBLE",
+      "ci_95_low": "DOUBLE",
+      "ci_95_high": "DOUBLE"
+    },
+    "rows": 112,
+    "relationships": []
+  },
+  "forecast_28d_city_totals": {
+    "name": "forecast_28d_city_totals",
+    "path": "outputs/forecast_night_demand/forecast_28d_city_totals.csv",
+    "layer": "aggregate",
+    "description": "28-day night demand forecast totals by city.",
+    "columns": {
+      "city": "VARCHAR",
+      "selected_model": "VARCHAR",
+      "holdout_wape_pct": "DOUBLE",
+      "forecast_night_orders": "DOUBLE",
+      "ci_95_low": "DOUBLE",
+      "ci_95_high": "DOUBLE"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "forecast_28d_overall_daily": {
+    "name": "forecast_28d_overall_daily",
+    "path": "outputs/forecast_night_demand/forecast_28d_overall_daily.csv",
+    "layer": "aggregate",
+    "description": "Daily overall night demand forecast with intervals.",
+    "columns": {
+      "ds": "DATE",
+      "forecast_night_orders": "DOUBLE",
+      "ci_95_low": "DOUBLE",
+      "ci_95_high": "DOUBLE"
+    },
+    "rows": 28,
+    "relationships": []
+  },
+  "historical_actual_vs_fitted": {
+    "name": "historical_actual_vs_fitted",
+    "path": "outputs/forecast_night_demand/historical_actual_vs_fitted.csv",
+    "layer": "aggregate",
+    "description": "Historical actual and fitted night orders by city and date.",
+    "columns": {
+      "city": "VARCHAR",
+      "ds": "DATE",
+      "actual_night_orders": "DOUBLE",
+      "fitted_night_orders": "DOUBLE",
+      "selected_model": "VARCHAR"
+    },
+    "rows": 224,
+    "relationships": []
+  },
+  "holdout_validation_metrics": {
+    "name": "holdout_validation_metrics",
+    "path": "outputs/forecast_night_demand/holdout_validation_metrics.csv",
+    "layer": "aggregate",
+    "description": "Forecast holdout errors by city and model.",
+    "columns": {
+      "city": "VARCHAR",
+      "model": "VARCHAR",
+      "holdout_days": "BIGINT",
+      "mae": "DOUBLE",
+      "wape_pct": "DOUBLE"
+    },
+    "rows": 12,
+    "relationships": []
+  },
+  "night_negative_cm_share": {
+    "name": "night_negative_cm_share",
+    "path": "outputs/profitability/night_negative_cm_share.csv",
+    "layer": "aggregate",
+    "description": "Share of night orders with negative contribution under each reported metric.",
+    "columns": {
+      "metric": "VARCHAR",
+      "pct_night_orders_negative": "DOUBLE"
+    },
+    "rows": 2,
+    "relationships": []
+  },
+  "night_revenue_vs_opex": {
+    "name": "night_revenue_vs_opex",
+    "path": "outputs/profitability/night_revenue_vs_opex.csv",
+    "layer": "aggregate",
+    "description": "Total night revenue and operating cost breakdown.",
+    "columns": {
+      "night_revenue": "DOUBLE",
+      "night_rider_cost": "DOUBLE",
+      "night_packaging_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "total_night_operating_cost": "DOUBLE",
+      "night_cm_after_opex": "DOUBLE",
+      "revenue_to_opex_ratio": "DOUBLE"
+    },
+    "rows": 1,
+    "relationships": []
+  },
+  "night_vs_non_night_day_behavior": {
+    "name": "night_vs_non_night_day_behavior",
+    "path": "outputs/bonus_analysis/night_vs_non_night_day_behavior.csv",
+    "layer": "aggregate",
+    "description": "Daytime ordering behavior for night and non-night customer cohorts.",
+    "columns": {
+      "Metric": "VARCHAR",
+      "Night users": "DOUBLE",
+      "Non-night users": "DOUBLE"
+    },
+    "rows": 4,
+    "relationships": []
+  },
+  "order_city_cleaned": {
+    "name": "order_city_cleaned",
+    "path": "dataset/raw/order_city_cleaned.csv",
+    "layer": "raw",
+    "description": "Order records with cleaned city assignments.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN"
+    },
+    "rows": 340249,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "orders": {
+    "name": "orders",
+    "path": "dataset/raw/orders.csv",
+    "layer": "raw",
+    "description": "Raw orders before cleaning; may contain duplicates, tests and reversals.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN"
+    },
+    "rows": 340249,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "orders_delivered_clean": {
+    "name": "orders_delivered_clean",
+    "path": "dataset/processed/orders_delivered_clean.csv",
+    "layer": "cleaned",
+    "description": "Clean delivered original orders, one row per order.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN",
+      "created_at_ist": "TIMESTAMP WITH TIME ZONE",
+      "created_at_ist_naive": "TIMESTAMP",
+      "hour": "BIGINT",
+      "is_night": "BOOLEAN",
+      "is_day": "BOOLEAN",
+      "base_order_id": "VARCHAR",
+      "refund_rows_count": "BIGINT",
+      "refund_gmv_signed": "DOUBLE",
+      "refund_discount_signed": "DOUBLE",
+      "refund_delivery_fee_signed": "DOUBLE",
+      "refund_gmv_abs": "DOUBLE",
+      "net_gmv": "DOUBLE"
+    },
+    "rows": 316981,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "base_order_id",
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "pre_launch_selection_bias_check": {
+    "name": "pre_launch_selection_bias_check",
+    "path": "outputs/bonus_analysis/pre_launch_selection_bias_check.csv",
+    "layer": "aggregate",
+    "description": "Pre-launch daytime behavior for customer segments.",
+    "columns": {
+      "user_segment": "VARCHAR",
+      "pre_launch_day_orders_per_customer": "DOUBLE",
+      "pre_launch_day_gmv_per_customer": "DOUBLE"
+    },
+    "rows": 2,
+    "relationships": []
+  },
+  "refunds_clean": {
+    "name": "refunds_clean",
+    "path": "dataset/processed/refunds_clean.csv",
+    "layer": "cleaned",
+    "description": "Refund and reversal records linked by base order ID.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "VARCHAR",
+      "is_test": "BOOLEAN",
+      "created_at_ist": "TIMESTAMP WITH TIME ZONE",
+      "created_at_ist_naive": "TIMESTAMP",
+      "hour": "BIGINT",
+      "is_night": "BOOLEAN",
+      "is_day": "BOOLEAN",
+      "base_order_id": "VARCHAR"
+    },
+    "rows": 10055,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "base_order_id",
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "riders": {
+    "name": "riders",
+    "path": "dataset/raw/riders.csv",
+    "layer": "raw",
+    "description": "Rider dimension with city.",
+    "columns": {
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR"
+    },
+    "rows": 240,
+    "relationships": [
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      }
+    ]
+  },
+  "store_night_ledger": {
+    "name": "store_night_ledger",
+    "path": "outputs/unit_economics/store_night_ledger.csv",
+    "layer": "aggregate",
+    "description": "Store-night ledger including fixed costs and zero-order nights.",
+    "columns": {
+      "store_id": "VARCHAR",
+      "city": "VARCHAR",
+      "night_date": "DATE",
+      "orders": "BIGINT",
+      "gross_net_revenue": "DOUBLE",
+      "refund_revenue_reversal": "DOUBLE",
+      "net_revenue_after_refunds": "DOUBLE",
+      "rider_cost": "DOUBLE",
+      "packaging_cost": "DOUBLE",
+      "cm_before_store_cost": "DOUBLE",
+      "night_store_cost": "DOUBLE",
+      "is_zero_order_night": "BOOLEAN",
+      "allocated_store_cost": "DOUBLE",
+      "unallocated_store_cost": "DOUBLE",
+      "cm_after_store_cost": "DOUBLE",
+      "allocated_cm_per_order": "DOUBLE"
+    },
+    "rows": 896,
+    "relationships": [
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "stores": {
+    "name": "stores",
+    "path": "dataset/raw/stores.csv",
+    "layer": "raw",
+    "description": "Store dimension with city and night-enabled status.",
+    "columns": {
+      "store_id": "VARCHAR",
+      "city": "VARCHAR",
+      "night_enabled": "BOOLEAN"
+    },
+    "rows": 28,
+    "relationships": [
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "time_id_city_cleaned",
+        "candidate_keys": [
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "time_id_city_cleaned": {
+    "name": "time_id_city_cleaned",
+    "path": "dataset/processed/time_id_city_cleaned.csv",
+    "layer": "cleaned",
+    "description": "Processed order records with normalized time and city fields.",
+    "columns": {
+      "order_id": "VARCHAR",
+      "customer_id": "VARCHAR",
+      "store_id": "VARCHAR",
+      "rider_id": "VARCHAR",
+      "city": "VARCHAR",
+      "created_at": "TIMESTAMP WITH TIME ZONE",
+      "source_system": "VARCHAR",
+      "status": "VARCHAR",
+      "gmv": "DOUBLE",
+      "discount": "DOUBLE",
+      "delivery_fee": "DOUBLE",
+      "promo_code": "VARCHAR",
+      "promised_minutes": "BIGINT",
+      "delivered_minutes": "DOUBLE",
+      "is_test": "BOOLEAN",
+      "created_at_ist": "TIMESTAMP WITH TIME ZONE",
+      "created_at_ist_naive": "TIMESTAMP",
+      "hour": "BIGINT",
+      "is_night": "BOOLEAN",
+      "is_day": "BOOLEAN"
+    },
+    "rows": 336597,
+    "relationships": [
+      {
+        "table": "customers",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "riders",
+        "candidate_keys": [
+          "rider_id"
+        ]
+      },
+      {
+        "table": "stores",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "breakeven_by_store",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_order",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cleaned_with_real_orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "cm_by_store_night",
+        "candidate_keys": [
+          "store_id"
+        ]
+      },
+      {
+        "table": "experiment_assignment",
+        "candidate_keys": [
+          "customer_id"
+        ]
+      },
+      {
+        "table": "order_city_cleaned",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "orders_delivered_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "refunds_clean",
+        "candidate_keys": [
+          "customer_id",
+          "order_id",
+          "rider_id",
+          "store_id"
+        ]
+      },
+      {
+        "table": "store_night_ledger",
+        "candidate_keys": [
+          "store_id"
+        ]
+      }
+    ]
+  },
+  "weekly_novelty_effect": {
+    "name": "weekly_novelty_effect",
+    "path": "outputs/experiment/weekly_novelty_effect.csv",
+    "layer": "aggregate",
+    "description": "Weekly treatment and control night-order and conversion metrics.",
+    "columns": {
+      "week_num": "BIGINT",
+      "treat_night_orders_per_user": "DOUBLE",
+      "ctrl_night_orders_per_user": "DOUBLE",
+      "night_orders_lift_pct": "DOUBLE",
+      "treat_night_conversion": "DOUBLE",
+      "ctrl_night_conversion": "DOUBLE",
+      "treat_night_repeat_rate": "DOUBLE",
+      "ctrl_night_repeat_rate": "DOUBLE"
+    },
+    "rows": 8,
+    "relationships": []
+  },
+  "weekly_seasonality_by_city": {
+    "name": "weekly_seasonality_by_city",
+    "path": "outputs/forecast_night_demand/weekly_seasonality_by_city.csv",
+    "layer": "aggregate",
+    "description": "Historical night-order seasonality by city and day of week.",
+    "columns": {
+      "city": "VARCHAR",
+      "dow": "VARCHAR",
+      "mean_orders": "DOUBLE",
+      "median_orders": "DOUBLE",
+      "days": "BIGINT"
+    },
+    "rows": 28,
+    "relationships": []
+  }
+}

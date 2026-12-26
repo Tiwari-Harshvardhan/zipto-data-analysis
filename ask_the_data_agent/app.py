@@ -14,7 +14,8 @@ from agent import QUICK_PROMPTS, ask
 from charts import chart_for_result
 from chat_store import ChatStore
 from conversation import ConversationHistory
-from llm_client import get_llm_config
+from llm_client import OpenRouterClient
+from response_generator import csv_export
 import simulator
 
 st.set_page_config(page_title="Zippto · CFO Intelligence", page_icon="◈",
@@ -49,7 +50,12 @@ def history_from(messages):
         if message["role"] == "user":
             question = message["content"]
         elif question is not None:
-            history.add(question, message["content"], message["payload"].get("summary", ""))
+            payload = message["payload"]
+            detail = {"summary": payload.get("summary", ""),
+                      "assumptions": payload.get("assumptions", ""),
+                      "sources": payload.get("sources", []),
+                      "sql": payload.get("sql", "")}
+            history.add(question, message["content"], str(detail))
             question = None
     return history
 
@@ -67,6 +73,23 @@ def render_message(message):
                     st.plotly_chart(chart, use_container_width=True, key=f"chart_{message['id']}")
                 with st.expander("Result table", expanded=chart is None):
                     st.dataframe(frame, use_container_width=True, hide_index=True)
+                    st.download_button("Download CSV", csv_export(frame),
+                                       file_name="analysis.csv", mime="text/csv",
+                                       key=f"download_{message['id']}")
+        if payload.get("queries"):
+            with st.expander("Sources and analytical methodology"):
+                st.write(payload.get("methodology", ""))
+                st.write("Datasets:", ", ".join(payload.get("sources", [])) or "Not identified")
+                st.write("Assumptions:", payload.get("assumptions", ""))
+                for index, query in enumerate(payload["queries"], 1):
+                    st.markdown(f"**Query {index}**")
+                    st.caption("Result columns: " + ", ".join(query["columns"]))
+                    for source, columns in query.get("source_columns", {}).items():
+                        st.caption(source + ": " + ", ".join(columns))
+                    st.code(query["sql"], language="sql")
+                    if query.get("preview"):
+                        st.caption(f"Preview of {query['row_count']} result rows")
+                        st.dataframe(pd.DataFrame(query["preview"]), hide_index=True)
         if payload.get("sql"):
             with st.expander("Query and assumptions"):
                 st.caption(payload.get("metric_name", ""))
@@ -111,7 +134,7 @@ with st.sidebar:
                 else:
                     st.warning("Enter a conversation name.")
     st.divider()
-    configured = bool(get_llm_config().api_key)
+    configured = OpenRouterClient().is_configured()
     st.caption("●  OpenRouter configured" if configured else "○  OpenRouter not configured")
     st.caption("Local chat storage · SQLite")
 
@@ -155,7 +178,9 @@ if prompt:
         with st.spinner("Analyzing the data…"):
             result = ask(prompt, history_context=context)
         payload = {"sql": result.sql, "metric_name": result.metric_name,
-                   "assumptions": result.assumptions, "chart_kind": result.chart_kind}
+                   "assumptions": result.assumptions, "chart_kind": result.chart_kind,
+                   "queries": result.queries, "sources": result.sources,
+                   "methodology": result.methodology}
         if result.df is not None:
             payload["frame"] = result.df.to_json(orient="split", date_format="iso")
             payload["summary"] = f"{len(result.df)} row(s); columns: {', '.join(map(str, result.df.columns))}"

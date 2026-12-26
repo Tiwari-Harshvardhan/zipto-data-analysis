@@ -1,14 +1,16 @@
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo
+from financial_model import load_costs
 
 
 IST = ZoneInfo("Asia/Kolkata")
 NIGHT_START_HOUR = 0
 NIGHT_END_HOUR = 4
 LAUNCH_TIMESTAMP_IST = "2026-09-28 00:00:00"
-GROSS_MARGIN_ON_GOODS = 0.22
-PACKAGING_COST_PER_ORDER = 7.0
-NIGHT_STORE_COST_PER_NIGHT = 2300.0
+_costs = load_costs()
+GROSS_MARGIN_ON_GOODS = _costs.gross_margin
+PACKAGING_COST_PER_ORDER = _costs.packaging
+NIGHT_STORE_COST_PER_NIGHT = _costs.store_night
 REFUND_REVERSAL_SUFFIXES = ("-R", "-r")
 
 
