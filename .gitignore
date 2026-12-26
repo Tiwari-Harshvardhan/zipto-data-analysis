@@ -2,6 +2,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+ask_the_data_agent/data/chat_history.sqlite3*
 *.duckdb
 *.twbr
 ~*.twbr
