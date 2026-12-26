@@ -7,6 +7,7 @@ import re
 import pandas as pd
 
 from catalog import get_catalog
+from charts import infer_chart_kind
 from db import connect_readonly, execute_sql
 from llm_client import LLMConfigurationError, LLMUnavailableError, OpenRouterClient
 from schema_context import build_schema_context
@@ -47,15 +48,7 @@ def parse_action(text):
 
 
 def chart_kind(df):
-    if df is None or df.empty or len(df.columns) < 2:
-        return "none"
-    numeric = [c for c in df.columns[1:] if pd.api.types.is_numeric_dtype(df[c])]
-    if not numeric:
-        return "none"
-    first = str(df.columns[0]).lower()
-    if any(word in first for word in ("date", "week", "hour", "month", "year")):
-        return "line"
-    return "comparison" if len(df) <= 30 else "none"
+    return infer_chart_kind(df)
 
 
 def source_names(sql):
