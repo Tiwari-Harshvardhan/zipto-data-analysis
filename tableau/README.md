@@ -1,106 +1,69 @@
-# Zippto Night Owl Tableau Deliverable
+# Zippto Night Owl Tableau dashboards
 
-## Files
+## Open
 
-- `build_tableau_extracts.py` - rebuilds exports and reconciles key totals.
-- `data/` - Tableau-ready flat/star extracts and copied existing output tables.
-- `DASHBOARD_SPEC.md` - four-page layout, filters, drill-down, and calculated fields.
-- `index.html` - judge-friendly static dashboard preview.
-- `previews/` - the four static dashboard PNG pages.
+Open [Zippto_Night_Owl.twbx](Zippto_Night_Owl.twbx) in Tableau Desktop or Tableau
+Public Desktop. The package includes the workbook and local Hyper extracts.
+The [TWB](Zippto_Night_Owl.twb) also opens alongside the `data/` directory.
+Tableau Public 2026.1 was used for compatibility testing.
 
-## Rebuild
+## Dashboards
 
-From the project root:
+1. **Zippto Night Owl — Executive Overview** — Post-launch KPIs, city GMV,
+   day/night profitability and weekly trends.
+2. **Midnight Operations & Profitability** — Hourly orders and rider cost,
+   night margin, fixed cost, zero-order nights, service rates and store detail.
+3. **Free Delivery Experiment — Impact Analysis** — Assigned users, ITT
+   conversion and order frequency, purchaser AOV, margin, lift and weekly trends.
+   Hover over comparison marks for confidence intervals and p-values.
+4. **Customer Intelligence & Demand Forecast** — Daytime behaviour, repeat
+   rates, observed cohort retention, daily forecasts and interval bounds over
+   four weeks, and break-even orders per store-night.
+
+Use the city, week, hour-band and period controls on the first two dashboards.
+Select a city bar to filter the dashboard and clear the selection to reset it.
+The operations store detail responds to city selection and shows hours for the
+selected city. Select a daypart on the executive view to highlight related marks.
+The experiment-group control applies to the experiment comparison sheets.
+The workbook uses filter controls for selection. It does not include a
+separate Tableau parameter control.
+Weekly experiment and forecast series are precomputed outputs and retain their
+own scope. Order filters do not change these independent analyses.
+
+## Publish and share
+
+1. Open the TWBX and review the four dashboard tabs. Check the desired default
+   filters and clear any selections.
+2. In Tableau Public Desktop choose **File → Save to Tableau Public As**.
+   In Tableau Desktop, use **Server → Tableau Public → Save to Tableau Public**
+   if available.
+3. Sign in to your Tableau Public account and choose a visualization name.
+   Review the data before publishing. Tableau Public makes published content
+   publicly accessible, including downloadable data where enabled.
+4. Publish and open the resulting visualization in your browser. Verify the
+   dashboard tabs and filters in the published view.
+5. Copy the visualization URL from the browser or **Share** and add it to the
+   [project README](../README.md). The Share dialog also supplies an embed option.
+
+No public URL exists in this repository yet. Publishing requires your account
+and is a manual step.
+
+## Rebuild and verify
+
+From the project root, with pandas, a Parquet engine and `tableauhyperapi`
+installed in the Python environment
 
 ```powershell
-.venv\Scripts\python.exe tableau\build_tableau_extracts.py
+.\.venv\Scripts\python.exe tableau/prepare_dashboard_data.py
+.\.venv\Scripts\python.exe tableau/build_native_workbook.py
+.\.venv\Scripts\python.exe tableau/validate_native_tableau_workbook.py
 ```
 
-The script prints reconciliation totals and creates/refreshes every file below `tableau/`.
+The builder uses the Tableau-saved [template](native_template.twb) and
+[sort manifest](native_sort_manifest.xml). It creates or refreshes Hyper
+extracts when their CSV inputs are newer. Hyper creation requires a working
+Tableau Hyper runtime. See [data scope](DASHBOARD_SPEC.md) and
+[validation status](NATIVE_WORKBOOK_STATUS.md).
 
-## Tableau Desktop
-
-No valid `.twb` or `.twbx` is currently committed. A native workbook could not be fabricated safely
-from Tableau XML in this environment. Tableau Public 2026.1 rejected generated XML, and no genuine
-Zippto template was available. Follow [TABLEAU_DESKTOP_HANDOFF.md](./TABLEAU_DESKTOP_HANDOFF.md)
-to create the workbook in Tableau Desktop.
-
-See [NATIVE_WORKBOOK_STATUS.md](./NATIVE_WORKBOOK_STATUS.md) for the exact software version,
-validation findings, and why no fake native workbook is committed.
-
-The native files must be named:
-
-- `tableau/Zippto_Night_Owl.twb`
-- `tableau/Zippto_Night_Owl.twbx`
-
-The old static HTML/PNG preview is optional and is not a substitute for Tableau.
-
-## Judge-friendly browser preview
-
-Open [index.html](./index.html) directly in any browser. It requires no Tableau Desktop or Python runtime.
-The preview contains four dashboard pages as static PNG views:
-
-```text
-Executive Overview
-Night Operations
-Experiment Analysis
-Customer Behaviour & Forecast
-```
-
-To rebuild all preview images and the browser page:
-
-```powershell
-.venv\Scripts\python.exe tableau\build_static_preview.py
-```
-
-## Visual preview
-
-Open [tableau/index.html](./index.html) locally, or enable GitHub Pages.
-
-### Executive Overview
-
-![Executive Overview](./previews/01_executive_overview.png)
-
-### Night Operations
-
-![Night Operations](./previews/02_night_operations.png)
-
-### Experiment Analysis
-
-![Experiment Analysis](./previews/03_experiment_analysis.png)
-
-### Customer Behaviour & Forecast
-
-![Customer Behaviour and Forecast](./previews/04_customer_forecast.png)
-
-The static preview is also embedded in this README. For a hosted submission, enable GitHub Pages and
-publish the repository root or upload the `tableau/` folder to a static host.
-
-## Data Lineage
-
-- Primary fact: `dataset/processed/orders_delivered_clean.csv`.
-- Refund guardrail: `dataset/processed/refunds_clean.csv`, aggregated by `base_order_id`.
-- Store and rider joins: `dataset/raw/stores.csv`, `dataset/raw/experiment_assignment.csv`,
-  and `dataset/raw/cost_rider_by_hour.csv`.
-- Existing reconciled outputs are copied/read as supplemental Tableau tables.
-- No source dataset or existing output is modified.
-
-## Metric and Business Rules
-
-- IST timezone: `Asia/Kolkata`.
-- Night: 00:00–03:59 IST.
-- Launch: 2026-09-28 00:00 IST.
-- Refund reversals: `-R`/`-r` linked to `base_order_id`; original orders are counted once.
-- Unit economics: 22% margin on `(GMV - discount)`, plus delivery fee, less rider cost and ₹7 packaging.
-- Night store fixed cost: ₹2,300 for every night-enabled store-night after launch.
-- Experiment: ITT denominators retain all assigned users, including zero-order users.
-
-## Reconciliation and Caveats
-
-`data/reconciliation_summary.csv` records key totals derived from the workbook inputs. Night store
-fixed-cost allocation and zero-order store-nights are explicitly represented in `store_night_fact.csv`.
-
-Experiment and cohort files are observational/experimental outputs already present in `outputs/`;
-they are not regenerated or reinterpreted as live causal claims. Forecast data remains illustrative,
-confidence intervals come from existing forecast outputs, and late cohorts can be censored. Pre-launch
-night-versus-non-night comparisons are subject to selection bias.
+[HTML and PNG previews](index.html) are optional static previews. The TWBX is
+the interactive deliverable.

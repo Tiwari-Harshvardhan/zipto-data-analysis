@@ -1,69 +1,45 @@
-# Zippto Night Owl Tableau Dashboard Specification
+# Dashboard design and data scope
 
-## Delivery
+The four native dashboards are in [Zippto_Night_Owl.twbx](Zippto_Night_Owl.twbx).
+The workbook uses separate extracts for order activity, fixed-cost ledger,
+experiment summaries, weekly novelty, cohorts, forecasts, break-even and
+behaviour. Separate sources preserve each analytical grain.
 
-Build in Tableau Desktop from `tableau/data/`. Use `orders_fact.csv` or `orders_fact.parquet` as the
-primary order fact and the supplied CSV output tables as separate supplemental sources. Tableau
-Desktop requires visual layout and dashboard assembly after connecting the extracts.
+## Executive Overview
 
-Do not use the static PNG/HTML preview as a Tableau deliverable. Native `.twb` and `.twbx`
-workbooks must be saved from Tableau Desktop or a genuine Tableau-generated template.
+The five KPI cards default to post-launch orders. Net GMV is displayed in
+crore rupees. AOV uses gross GMV divided by delivered orders. Contribution
+per order uses contribution before fixed costs less eligible night fixed
+costs, divided by delivered orders. City ranking, daypart comparison and
+weekly trends respond to the shared order filters.
 
-## Page 1 — Executive Overview
+## Midnight Operations & Profitability
 
-- KPI cards: delivered orders, net GMV, AOV, contribution margin per order, and night order share.
-- Comparison table: night vs day for orders, GMV, on-time percent, refund rate, and CM/order.
-- Filters: City, Week, Hour band, Experiment group, Post-Launch.
-- Default executive scope: all four cities and all 16 weeks; post-launch toggle default on for launch insights.
+Night covers 00:00–03:59. The hourly view uses delivered orders. Night
+profitability includes the canonical store-night fixed-cost ledger, including
+eligible nights with zero orders. Select a city in the margin chart to
+filter store and hourly detail. The hour-band filter also affects night-only
+views, so choosing Day can leave those views empty. Clear it to restore them.
 
-## Page 2 — Night Operations
+## Free Delivery Experiment
 
-- Hour 0–23 distribution. Highlight 0–3 with an Hour band filter.
-- City night net GMV, night orders, CM/order, and zero-order store-nights.
-- Hourly rider cost curve paired with hourly CM/order.
-- Ranked store night profitability and fixed-cost drag.
-- On-time and refund rates, night vs day and city drill-down.
+Assigned users include users with zero orders. Night orders per assigned user
+and conversion are intention-to-treat metrics. AOV and per-order contribution
+are purchaser/order-based comparisons. Lift and interval values come from the
+existing experiment summary. Significance does not establish profitability.
+Weekly novelty uses its independently prepared output.
 
-## Page 3 — Experiment Analysis
+## Customer Intelligence & Demand Forecast
 
-- Use experiment assignment as the ITT denominator, retaining assigned users with zero night orders.
-- Compare free_delivery and control for conversion and night orders per assigned user.
-- Show lift and confidence/significance annotations from `experiment_summary.csv`.
-- Show weekly novelty/decay from `weekly_novelty_effect.csv`.
-- AOV and margin should be labeled as business impact and separate from statistical significance.
+Behaviour comparisons are observational. Cohort cells are shown only when
+observed, so later cohorts have censored weeks. Forecasts use the existing
+28-day output and its 95% interval bounds. Break-even values come from the
+existing unit-economics outputs.
 
-## Page 4 — Customer Behaviour & Forecast
+## Integrity
 
-- Heatmap by `cohort_week` and `week_lag`, masking `is_observed=false`.
-- Cohort late-censoring notice.
-- Night vs non-night daytime behavior and pre-launch bias note.
-- Overall/city forecast with CI band plus historical actual versus fitted.
-- Break-even orders by city/store with impossible marker for negative variable contribution.
-
-## Mandatory Drill-down
-
-```text
-All cities
-  -> Individual city
-  -> Individual store
-  -> Individual hour / night
-```
-
-## Calculated Fields
-
-| Field | Formula |
-|---|---|
-| Night | `Hour >= 0 AND Hour <= 3` |
-| Post-launch | `created_at_ist >= #2026-09-28 00:00:00#` |
-| Week | IST timestamp truncated to week |
-| Refund GMV | Sum of `refund_gmv_abs` on original delivered rows |
-| Net GMV | `SUM(GMV) - SUM(refund_gmv_abs)` |
-| Net revenue | `GMV - discount + delivery_fee - refund_gmv_abs` |
-| Contribution margin/order | `(0.22*(GMV-discount) + delivery_fee - refund_gmv_abs - rider_cost - ₹7)`; then subtract allocated store cost for night totals |
-| On-time % | `AVG(IF delivered_minutes <= promised_minutes THEN 1 ELSE 0 END)` |
-| Night repeat rate | Customers with >=2 night orders / customers with >=1 night order |
-
-## Read-only and Isolation
-
-The build script only reads existing project inputs and writes under `tableau/`. It does not rewrite
-CSV/SQL/notebook/output files outside `tableau/`.
+The order cube aggregates unique delivered order IDs. Refunds affect net GMV
+and contribution without creating extra delivered orders. Fixed costs are
+separate rows at store-night grain and are not multiplied by order rows.
+Experiment denominators come from assignment records. No many-to-many
+physical joins are used. See [reconciliation](data/dashboard_reconciliation.json).

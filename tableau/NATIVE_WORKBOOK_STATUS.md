@@ -1,45 +1,38 @@
-# Native Tableau Workbook Status
+# Native workbook validation
 
-## Installed software
+- Installed application tested — Tableau Public 2026.1.0
+  (20261.26.0226.1626), Windows.
+- Workbook metadata comes from a workbook saved by that application.
+  Version and original version are 18.1.
+- Both TWB and TWBX opened in Tableau Public and rendered the executive view.
+- Structural validation checks 12 sources and extracts, 41 worksheets,
+  four dashboards, action references and packaged workbook equality.
+- The validator also checks the order cube and assignment totals against
+  the reconciliation output.
+- The city filter was exercised in Tableau during development. Other
+  interactions require the additional checks in the handoff.
 
-- Tableau Public 2026.1
-- Executable: `C:\Program Files\Tableau\Tableau Public 2026.1\bin\tabpublic.exe`
-- Product version: `2026.1.0 (20261.26.0226.1626)`
+The workbook uses native filter controls for time, city, hour band, period
+and experiment group. A separate parameter selector is not included.
+An attempted GMV-basis parameter produced an unreliable city chart in Tableau,
+so the verified net-GMV chart was retained.
 
-## Genuine templates found
+The installed application was Tableau Public Desktop. Tableau Desktop
+Professional and the hosted Tableau Public rendering environment were not
+separately tested. No workbook has been published.
 
-The following local Tableau-generated workbooks were found and inspected:
+## Reconciled totals
 
-- `C:\Users\harsh\Documents\My Tableau Repository\Workbooks\Book2.twb`
-- `C:\Users\harsh\Documents\My Tableau Repository\Workbooks\olympics_cleaned_v2.twb`
+| Measure | Value |
+| --- | ---: |
+| Delivered orders, all periods | 316,981 |
+| Net GMV, all periods | ₹176,240,813.70 |
+| Post-launch orders | 173,726 |
+| Night orders | 29,343 |
+| Night fixed cost | ₹2,060,800 |
+| Night contribution after fixed cost | −₹715,102.19 |
+| Zero-order store-nights | 0 |
+| Assigned experiment users | 42,000 |
 
-Both have valid root metadata:
-
-- `original-version="18.1"`
-- `source-build="2026.1.0 (20261.26.0226.1626)"`
-- `source-platform="win"`
-- `version="18.1"`
-
-## Why no native `.twb` or `.twbx` is committed
-
-The previous and generated XML variants were rejected by Tableau 2026.1. Tableau reported:
-
-- `metadata-records` placement/content-model errors
-- invalid worksheet layout/title elements
-- worksheet/dashboard root element ordering errors
-
-No invalid workbook is being disguised as a valid Tableau deliverable. Native authoring must be
-completed in Tableau Desktop or by editing a genuine generated `.twb` in Tableau itself.
-
-## Required next step
-
-Follow [TABLEAU_DESKTOP_HANDOFF.md](./TABLEAU_DESKTOP_HANDOFF.md). When complete, save:
-
-- `tableau/Zippto_Night_Owl.twb`
-- `tableau/Zippto_Night_Owl.twbx`
-
-Then run:
-
-```powershell
-.venv\Scripts\python.exe tableau\validate_native_tableau_workbook.py
-```
+See [machine validation](native_workbook_validation.json) and
+[reconciliation output](data/dashboard_reconciliation.json).

@@ -1,0 +1,9 @@
+Metric,customer_group,value
+Day orders per customer,Night users,3.4391168599464765
+Day AOV,Night users,574.7244886842617
+Day repeat rate (%),Night users,80.41343669250647
+Day GMV per customer,Night users,1976.5446788581623
+Day orders per customer,Non-night users,3.437303221118915
+Day AOV,Non-night users,575.4573105750346
+Day repeat rate (%),Non-night users,80.14469453376206
+Day GMV per customer,Non-night users,1978.0212672559942

@@ -1,5 +1,34 @@
 {
-  "twb": null,
-  "twbx": null,
-  "ready": false
+  "twb": {
+    "version": "18.1",
+    "source_build": "2026.1.0 (20261.26.0226.1626)",
+    "datasource_count": 12,
+    "extract_count": 12,
+    "worksheet_count": 41,
+    "dashboard_count": 4,
+    "dashboard_names": [
+      "Zippto Night Owl \u2014 Executive Overview",
+      "Midnight Operations & Profitability",
+      "Free Delivery Experiment \u2014 Impact Analysis",
+      "Customer Intelligence & Demand Forecast"
+    ],
+    "action_count": 3
+  },
+  "twbx": {
+    "version": "18.1",
+    "source_build": "2026.1.0 (20261.26.0226.1626)",
+    "datasource_count": 12,
+    "extract_count": 12,
+    "worksheet_count": 41,
+    "dashboard_count": 4,
+    "dashboard_names": [
+      "Zippto Night Owl \u2014 Executive Overview",
+      "Midnight Operations & Profitability",
+      "Free Delivery Experiment \u2014 Impact Analysis",
+      "Customer Intelligence & Demand Forecast"
+    ],
+    "action_count": 3
+  },
+  "reconciliation": "passed",
+  "ready": true
 }

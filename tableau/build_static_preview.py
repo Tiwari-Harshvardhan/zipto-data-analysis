@@ -298,8 +298,8 @@ def write_html():
 <body>
   <nav>{nav}</nav>
   <main>
-    <h1>Zippto Night Owl - Judge Preview</h1>
-    <p>Static dashboard preview. No Tableau Desktop or Python required to view.</p>
+    <h1>Zippto Night Owl - Static Preview</h1>
+    <p>Static images only. Open Zippto_Night_Owl.twbx in Tableau for interactive dashboards.</p>
     {cards}
   </main>
 </body>

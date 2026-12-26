@@ -1,0 +1,10 @@
+{
+  "delivered_orders_all": 316981,
+  "net_gmv_all": 176240813.7,
+  "post_launch_orders": 173726,
+  "night_orders": 29343,
+  "night_fixed_cost": 2060800.0,
+  "night_cm_after_fixed": -715102.19,
+  "zero_order_store_nights": 0,
+  "assigned_users": 42000
+}

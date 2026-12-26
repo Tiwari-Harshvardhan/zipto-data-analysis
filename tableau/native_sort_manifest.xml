@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<document-format-change-manifest>
+  <AccessibleZoneTabOrder />
+  <AnimationOnByDefault />
+  <IntuitiveSorting />
+  <IntuitiveSorting_SP2 />
+  <MarkAnimation />
+  <ObjectModelEncapsulateLegacy />
+  <ObjectModelExtractV2 />
+  <ObjectModelTableType />
+  <SchemaViewerObjectModel />
+  <SetMembershipControl />
+  <SheetIdentifierTracking />
+  <_.fcp.VConnDownstreamExtractsWithWarnings.true...VConnDownstreamExtractsWithWarnings />
+  <WindowsPersistSimpleIdentifiers />
+  <WorksheetBackgroundTransparency />
+</document-format-change-manifest>
+  
