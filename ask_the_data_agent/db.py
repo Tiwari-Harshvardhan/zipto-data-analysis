@@ -31,10 +31,8 @@ ALLOWED_TABLES = frozenset(TABLE_FILES)
 
 def connect_readonly() -> duckdb.DuckDBPyConnection:
     if not READ_ONLY_DB.is_file():
-        raise FileNotFoundError(
-            f"Read-only DuckDB catalog is missing: {READ_ONLY_DB}. "
-            "Initialize it once as an empty local catalog; never use it to write project data."
-        )
+        con = duckdb.connect(str(READ_ONLY_DB))
+        con.close()
     return duckdb.connect(str(READ_ONLY_DB), read_only=True)
 
 

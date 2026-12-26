@@ -11,15 +11,19 @@ cd C:\Users\harsh\Desktop\ZIPPTO_PROJECT
 .venv\Scripts\python.exe -m streamlit run ask_the_data_agent\app.py
 ```
 
-Optional OpenAI-compatible LLM configuration:
+OpenRouter configuration:
 
-```powershell
-$env:OPENAI_API_KEY = "..."
-$env:LLM_API_URL = "https://api.openai.com/v1/chat/completions"
-$env:LLM_MODEL = "gpt-4o-mini"
+Copy `.env.example` to `.env`, then add only the key locally:
+
+```text
+OPENROUTER_API_KEY=
+OPENROUTER_MODEL=openai/gpt-oss-20b
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_HTTP_REFERER=
+OPENROUTER_APP_TITLE=Zippto Night Owl Intelligence
 ```
 
-Without provider settings, all five quick prompts use deterministic routing and SQL.
+Do not commit `.env` or print the key. Without a key, the app explains that OpenRouter is not configured.
 
 ## Tests
 

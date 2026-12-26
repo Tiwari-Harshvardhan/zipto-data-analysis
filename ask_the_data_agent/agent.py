@@ -1,10 +1,14 @@
-import json
-import os
-import urllib.request
+import re
 from dataclasses import dataclass
 
-from sql_guard import validate_sql
+import pandas as pd
+
+from db import execute_sql
+from llm_client import LLMConfigurationError, LLMUnavailableError, OpenRouterClient
 from metrics import METRIC_DEFINITIONS
+from response_generator import compact_result_markdown, compact_result_summary
+from schema_context import BUSINESS_CONTEXT, build_schema_context
+from sql_guard import validate_sql
 
 
 QUICK_PROMPTS = (
@@ -23,6 +27,7 @@ class AgentResult:
     metric_name: str
     assumptions: str
     chart_kind: str
+    df: pd.DataFrame | None = None
 
 
 def route_prompt(question: str) -> str:
@@ -41,137 +46,156 @@ def route_prompt(question: str) -> str:
 
 
 def deterministic_answer(question: str) -> AgentResult:
-    route = route_prompt(question)
-
-    if route == "night_profitability":
-        sql = """
-SELECT city, night_cm_per_order
-FROM cm_by_city
-WHERE night_cm_per_order IS NOT NULL
-ORDER BY night_cm_per_order ASC
-"""
-        return AgentResult(
-            "Hyderabad is the worst city in the existing dataset-grounded night unit economics output.",
-            sql,
-            "Night profitability",
-            METRIC_DEFINITIONS["night_profitability"].assumptions,
-            "bar",
-        )
-
-    if route == "free_delivery_lift":
-        sql = """
-SELECT metric, treat_value, ctrl_value, lift_pct, significant_95
-FROM experiment_summary
-WHERE metric = 'night_orders_per_user_itt_q12'
-"""
-        return AgentResult(
-            "Free delivery increased night orders per assigned user by about 14.85% "
-            "(0.7467 vs 0.6501 orders per user), with the supplied ITT result statistically significant.",
-            sql,
-            "ITT experiment",
-            METRIC_DEFINITIONS["free_delivery_lift"].assumptions,
-            "comparison",
-        )
-
-    if route == "night_refund_rate":
-        sql = """
-SELECT
-    CASE WHEN hour BETWEEN 0 AND 3 THEN 'night' ELSE 'day' END AS daypart,
-    100.0 * SUM(refund_gmv_abs) / NULLIF(SUM(gmv), 0) AS refund_rate_pct
-FROM orders_delivered_clean
-WHERE created_at_ist IS NOT NULL
-GROUP BY CASE WHEN hour BETWEEN 0 AND 3 THEN 'night' ELSE 'day' END
-"""
-        return AgentResult(
-            "The night refund rate is calculated as refunded GMV divided by original delivered-order GMV. "
-            "Use the returned night row rather than summing refund reversal rows as additional orders.",
-            sql,
-            "Night refund rate",
-            METRIC_DEFINITIONS["night_refund_rate"].assumptions,
-            "line",
-        )
-
-    if route == "hour_profitability":
-        sql = """
-SELECT hour, cm_per_order
-FROM cm_by_hour
-ORDER BY cm_per_order DESC
-"""
-        return AgentResult(
-            "Hour 12 is the most profitable in the existing hourly profitability output.",
-            sql,
-            "Hourly profitability",
-            "Night hours use allocated night-store cost; day hours do not.",
-            "line",
-        )
-
-    sql = """
-SELECT
-    AVG(delivery_fee) AS current_avg_delivery_fee,
-    15.0 AS illustrative_restored_fee,
-    COUNT(*) AS night_orders
-FROM orders_delivered_clean
-WHERE hour BETWEEN 0 AND 3
-"""
     return AgentResult(
-        "Restoring a fee is an illustrative revenue scenario only: added nightly revenue is "
-        "(restored fee - current fee) times night orders. Demand response is not modeled.",
-        sql,
-        "Fee-restoration scenario",
-        METRIC_DEFINITIONS["fee_restoration"].assumptions,
+        "Live LLM analysis is not available. "
+        "Configure OPENROUTER_API_KEY and retry; fixed SQL fallbacks are disabled.",
+        "",
+        "Configuration",
+        "No data was queried.",
         "none",
     )
 
 
-def ask_llm(question: str) -> AgentResult | None:
-    api_key = os.getenv("OPENAI_API_KEY")
-    api_url = os.getenv("LLM_API_URL")
-    model = os.getenv("LLM_MODEL", "gpt-4o-mini")
-    if not api_key or not api_url:
-        return None
+def _extract_sql(text: str) -> str:
+    stripped = text.strip()
+    fence = re.search(r"```(?:sql)?\s*(.*?)```", stripped, re.I | re.S)
+    if fence:
+        stripped = fence.group(1).strip()
+    return stripped.strip().rstrip(";")
 
-    prompt = (
-        "Generate one read-only DuckDB SQL SELECT or WITH query for this CFO question. "
-        "Use only these logical tables: " + ", ".join(sorted(
-            ("orders_delivered_clean", "stores", "experiment_assignment",
-             "experiment_summary", "cm_by_city", "cm_by_hour", "breakeven_by_city")
-        )) + ". "
-        "Select explicit columns only. Return SQL only. Question: " + question
+
+def _infer_chart(df: pd.DataFrame | None) -> str:
+    if df is None or df.empty or len(df.columns) < 2:
+        return "none"
+    first = str(df.columns[0]).lower()
+    numeric = [
+        column for column in df.columns[1:]
+        if pd.api.types.is_numeric_dtype(df[column])
+    ]
+    if not numeric:
+        return "none"
+    if any(token in first for token in ("date", "week", "hour", "month", "year")):
+        return "line"
+    return "comparison" if len(df) <= 30 else "bar"
+
+
+def ask(question: str, history_context: str = "", llm_client: OpenRouterClient | None = None) -> AgentResult:
+    client = llm_client or OpenRouterClient()
+    if not client.is_configured():
+        return AgentResult(
+            "OpenRouter is not configured. Add OPENROUTER_API_KEY to your local .env file.",
+            "",
+            "Configuration",
+            "No data was queried.",
+            "none",
+        )
+
+    schema_context = build_schema_context()
+    sql_system = (
+        "You are a senior CFO data analyst. Generate exactly one read-only DuckDB "
+        "SQL SELECT or WITH query for the user's analytical question. "
+        "Use only the supplied allowlisted logical table and column names. "
+        "Select explicit columns, never SELECT *. "
+        "If the question is ambiguous or lacks a necessary population/time period, "
+        "reply only with CLARIFY: followed by one concise clarification question. "
+        "Otherwise return SQL only, with no markdown, explanation or extra text."
     )
-    body = json.dumps({
-        "model": model,
-        "messages": [
-            {"role": "system", "content": "You are a cautious SQL CFO analyst. Return SQL only."},
-            {"role": "user", "content": prompt},
-        ],
-        "temperature": 0,
-    }).encode("utf-8")
-    request = urllib.request.Request(
-        api_url,
-        data=body,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        method="POST",
+
+    sql_prompt = (
+        f"CURRENT USER QUESTION:\n{question}\n\n"
+        f"CONVERSATION CONTEXT:\n{history_context or 'No previous conversation turns.'}\n\n"
+        f"{BUSINESS_CONTEXT}\n\n"
+        f"AVAILABLE SCHEMA:\n{schema_context}"
+    )
+
+    try:
+        generated = client.chat(sql_system, sql_prompt)
+    except (LLMConfigurationError, LLMUnavailableError) as exc:
+        return AgentResult(str(exc), "", "LLM unavailable", "No data was queried.", "none")
+
+    if generated.upper().startswith("CLARIFY:"):
+        return AgentResult(generated.split(":", 1)[1].strip(), "", "Clarification needed",
+                           "No assumptions were applied.", "none")
+
+    sql = _extract_sql(generated)
+    last_error = ""
+    guard = validate_sql(sql)
+
+    for repair_attempt in range(3):
+        if guard.approved:
+            try:
+                relation, con = execute_sql(guard.approved_sql)
+                try:
+                    df = relation.df()
+                finally:
+                    con.close()
+            except Exception as exc:
+                last_error = str(exc).split("\n")[0][:300]
+            else:
+                break
+        else:
+            last_error = guard.rejected_reason or "SQL validation failed."
+
+        if repair_attempt >= 2:
+            return AgentResult(
+                "I could not safely execute a valid query after two correction attempts. "
+                f"The final SQL was rejected or failed: {last_error}",
+                guard.approved_sql if guard.approved else sql,
+                "SQL repair stopped",
+                "No unapproved SQL was executed.",
+                "none",
+            )
+
+        repair_prompt = (
+            f"Correct the previous SQL for this question:\n{question}\n\n"
+            f"Previous SQL:\n{sql}\n\n"
+            f"Database or validation error:\n{last_error}\n\n"
+            f"{BUSINESS_CONTEXT}\n\n"
+            f"AVAILABLE SCHEMA:\n{schema_context}\n\n"
+            "Return exactly one corrected DuckDB SELECT or WITH query only."
+        )
+        try:
+            generated = client.chat(sql_system, repair_prompt)
+        except (LLMConfigurationError, LLMUnavailableError) as exc:
+            return AgentResult(str(exc), "", "LLM unavailable", "No data was queried.", "none")
+        sql = _extract_sql(generated)
+        guard = validate_sql(sql)
+    else:
+        df = None
+
+    if df is None:
+        df = pd.DataFrame()
+
+    interpretation_system = (
+        "You are Zippto's CFO analytics interpreter. Produce a concise, evidence-based "
+        "executive answer. State direct findings, key numbers, business meaning, "
+        "comparisons/trends and limitations. Never invent values not present in the result. "
+        "Distinguish correlation from causation and experiment ITT evidence from individual behavior. "
+        "If the result is empty, state that no matching records were found."
+    )
+    interpretation_prompt = (
+        f"ORIGINAL USER QUESTION:\n{question}\n\n"
+        f"EXECUTED SQL:\n{guard.approved_sql}\n\n"
+        f"{BUSINESS_CONTEXT}\n\n"
+        f"ACTUAL QUERY RESULT:\n{compact_result_markdown(df)}"
     )
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        sql = payload["choices"][0]["message"]["content"].strip().strip("`")
-        guard = validate_sql(sql)
-        if not guard.approved:
-            raise ValueError(guard.rejected_reason)
-        route = route_prompt(question)
-        definition = METRIC_DEFINITIONS.get(route)
-        return AgentResult(
-            "LLM-generated answer; verify returned rows and assumptions below.",
-            guard.approved_sql,
-            route.replace("_", " ").title(),
-            definition.assumptions if definition else "Approved SQL generated from the supplied prompt.",
-            "bar",
+        answer = client.chat(interpretation_system, interpretation_prompt)
+    except (LLMConfigurationError, LLMUnavailableError) as exc:
+        answer = (
+            "The query executed, but the final interpretation could not be generated: "
+            f"{exc}"
         )
-    except Exception:
-        return None
+
+    return AgentResult(
+        answer=answer,
+        sql=guard.approved_sql,
+        metric_name="Data-derived CFO analysis",
+        assumptions=BUSINESS_CONTEXT,
+        chart_kind=_infer_chart(df),
+        df=df,
+    )
 
 
-def ask(question: str) -> AgentResult:
-    llm_result = ask_llm(question)
-    return llm_result or deterministic_answer(question)
+def ask_llm(question: str) -> AgentResult | None:
+    return ask(question)

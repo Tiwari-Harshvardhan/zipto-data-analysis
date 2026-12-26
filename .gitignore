@@ -6,3 +6,4 @@ __pycache__/
 *.twbr
 ~*.twbr
 tableau/data/orders_fact.csv
+.env

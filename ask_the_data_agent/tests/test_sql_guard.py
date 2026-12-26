@@ -54,3 +54,26 @@ def test_quick_prompt_routing():
         "hour_profitability",
         "fee_restoration",
     }
+
+
+def test_reject_external_file_functions():
+    assert not validate_sql(
+        "SELECT * FROM read_csv_auto('/tmp/secret.csv')"
+    ).approved
+    assert not validate_sql(
+        "SELECT city FROM cm_by_city WHERE city IN (SELECT city FROM read_parquet('/tmp/x.parquet'))"
+    ).approved
+
+
+def test_reject_oversized_limit():
+    assert not validate_sql(
+        "SELECT city, night_cm_per_order FROM cm_by_city LIMIT 501"
+    ).approved
+
+
+def test_allow_common_cte():
+    result = validate_sql(
+        "WITH night AS (SELECT city FROM orders_delivered_clean "
+        "WHERE is_night = true) SELECT city FROM night"
+    )
+    assert result.approved
