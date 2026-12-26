@@ -23,29 +23,140 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    [data-testid="stAppViewContainer"] { background: #f4f7fb; }
-    [data-testid="stHeader"] { background: rgba(244,247,251,0.82); }
-    [data-testid="stSidebar"] { background: #101828; }
-    [data-testid="stSidebar"] * { color: #e7edf5; }
-    .block-container { max-width: 1180px; padding-top: 1.25rem; }
-    .brand-row { display:flex; align-items:center; gap:12px; margin-bottom:4px; }
-    .brand-mark { width:38px; height:38px; border-radius:10px; background:#5b5bd6;
-      color:white; display:grid; place-items:center; font-weight:800; }
-    .brand-name { font-size:20px; font-weight:750; color:#182230; }
-    .workspace-subtitle { color:#667085; font-size:13px; }
-    .hero-card { background:linear-gradient(135deg,#171d2f,#28304a); border-radius:18px;
-      padding:26px 30px; color:white; margin:12px 0 18px; }
-    .hero-card h1 { margin:0 0 8px; font-size:29px; color:white; }
-    .hero-card p { margin:0; color:#cbd5e1; }
-    [data-testid="stChatMessage"] { border:1px solid #e4e7ec; border-radius:14px;
-      background:white; padding:10px 14px; }
-    .metric-card { border:1px solid #e4e7ec; background:white; border-radius:14px;
-      padding:16px; }
-    .stButton>button { border-radius:10px; border-color:#d0d5dd; color:#344054;
-      background:white; font-weight:600; }
-    .stButton>button:hover { border-color:#5b5bd6; color:#5b5bd6; }
-    div[data-testid="stExpander"] { border:1px solid #e4e7ec; border-radius:12px;
-      background:white; }
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --line: #dfe6ef;
+      --panel: #ffffff;
+      --canvas: #eef2f7;
+      --navy: #18233a;
+      --violet: #635bff;
+    }
+    html, body, [data-testid="stAppViewContainer"] {
+      background: var(--canvas) !important;
+      color: var(--ink) !important;
+    }
+    [data-testid="stHeader"] {
+      background: var(--canvas) !important;
+    }
+    [data-testid="stSidebar"] {
+      background: #111827 !important;
+      border-right: 1px solid #243044;
+      min-width: 238px;
+    }
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] li,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] span,
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] strong {
+      color: #dfe7f3 !important;
+    }
+    [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2,
+    [data-testid="stSidebar"] h3 {
+      color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] hr { border-color: #303a4c; }
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+      color: #9aa8bb !important;
+    }
+    [data-testid="stSidebar"] .stButton>button {
+      width: 100%;
+      justify-content: flex-start;
+      min-height: 42px;
+      border: 1px solid #344155;
+      border-radius: 9px;
+      background: #1b2535;
+      color: #eef3fa !important;
+      text-align: left;
+      box-shadow: none;
+    }
+    [data-testid="stSidebar"] .stButton>button:hover {
+      border-color: #756ef3;
+      background: #252d43;
+      color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+      color: #cbd5e1 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] div[role="radiogroup"] {
+      gap: 4px;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
+      background: transparent;
+    }
+    .block-container {
+      max-width: 1120px;
+      padding: 1.1rem 2rem 3rem 2rem;
+    }
+    .workspace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2px 0 14px;
+    }
+    .brand-row { display:flex; align-items:center; gap:11px; }
+    .brand-mark {
+      width:40px; height:40px; border-radius:11px;
+      background: var(--violet); color:#fff;
+      display:grid; place-items:center; font-size:18px; font-weight:800;
+      box-shadow: 0 8px 18px rgba(99,91,255,.22);
+    }
+    .brand-name { font-size:18px; font-weight:800; color:var(--ink); line-height:1.1; }
+    .workspace-subtitle { color:var(--muted); font-size:12px; margin-top:4px; }
+    .session-pill {
+      border:1px solid #d7dfeb; background:#fff; color:#526176;
+      border-radius:999px; padding:7px 11px; font-size:12px; font-weight:700;
+    }
+    .hero-card {
+      background: linear-gradient(135deg,#202c4c 0%,#34476e 100%);
+      border-radius:16px; padding:23px 26px;
+      color:#fff; margin:0 0 16px;
+      box-shadow: 0 12px 28px rgba(30,41,59,.12);
+    }
+    .hero-card h1 { margin:0 0 7px; font-size:27px; color:#fff; letter-spacing:-.02em; }
+    .hero-card p { margin:0; color:#dfe7f5; font-size:14px; }
+    [data-testid="stChatMessage"] {
+      border:1px solid var(--line) !important;
+      border-radius:13px !important;
+      background:var(--panel) !important;
+      padding:13px 14px !important;
+      box-shadow:0 3px 12px rgba(30,41,59,.035);
+      color:var(--ink) !important;
+    }
+    [data-testid="stChatMessage"] p,
+    [data-testid="stChatMessage"] li,
+    [data-testid="stChatMessage"] strong,
+    [data-testid="stChatMessage"] span {
+      color:var(--ink) !important;
+    }
+    [data-testid="stChatInput"] textarea {
+      background:#fff !important;
+      color:var(--ink) !important;
+      border:1px solid #cbd5e1 !important;
+      border-radius:12px !important;
+      caret-color: var(--violet);
+    }
+    [data-testid="stChatInput"] textarea::placeholder {
+      color:#7b8798 !important;
+    }
+    [data-testid="stChatInput"] button {
+      color: #ffffff !important;
+      background: var(--violet) !important;
+      border-radius: 8px !important;
+    }
+    .stButton>button {
+      border-radius:9px; border-color:#d7dfeb; color:#344054;
+      background:#fff; font-weight:700; box-shadow:none;
+    }
+    .stButton>button:hover {
+      border-color:#756ef3; color:#4f46c8; background:#f8f7ff;
+    }
+    div[data-testid="stExpander"] {
+      border:1px solid var(--line); border-radius:11px; background:#fff;
+    }
+    [data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:10px; }
+    [data-testid="stAlert"] { border-radius:10px; }
+    [data-testid="stTabs"] [data-baseweb="tab-list"] { display:none; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -55,41 +166,66 @@ if "conversation_history" not in st.session_state:
     st.session_state.conversation_history = ConversationHistory()
 if "chat_messages" not in st.session_state:
     st.session_state.chat_messages = []
+if "active_section" not in st.session_state:
+    st.session_state.active_section = "Ask the Data"
 
 with st.sidebar:
-    st.markdown("### Zippto")
-    st.caption("CFO Intelligence")
+    st.markdown(
+        '<div style="padding:4px 2px 10px;">'
+        '<div style="font-size:22px;font-weight:850;color:#fff;letter-spacing:-.02em;">Zippto</div>'
+        '<div style="font-size:12px;color:#9aa8bb;margin-top:3px;">CFO Intelligence</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
     config = get_llm_config()
     if config.api_key:
         st.success("OpenRouter connected")
     else:
         st.warning("OpenRouter key not configured")
 
-    st.divider()
-    st.markdown("**Current session**")
+    st.markdown("---")
+    st.markdown("**Workspace**")
+    section = st.radio(
+        "Workspace section",
+        ("Ask the Data", "Scenario Simulator"),
+        index=0 if st.session_state.active_section == "Ask the Data" else 1,
+        label_visibility="collapsed",
+    )
+    st.session_state.active_section = section
+
+    st.markdown("---")
+    st.markdown("**Current conversation**")
     if st.button("New conversation", use_container_width=True):
         st.session_state.conversation_history.clear()
         st.session_state.chat_messages = []
+        st.session_state.active_section = "Ask the Data"
         st.rerun()
 
     st.caption("Previous questions")
     if st.session_state.conversation_history.turns:
         for turn in reversed(st.session_state.conversation_history.turns[-8:]):
-            st.write(f"• {turn.question}")
+            short_question = turn.question if len(turn.question) <= 42 else turn.question[:39] + "..."
+            if st.button(short_question, key=f"history_{len(turn.question)}_{id(turn)}",
+                         use_container_width=True):
+                st.session_state.pending_prompt = turn.question
+                st.session_state.active_section = "Ask the Data"
+                st.rerun()
     else:
         st.caption("No questions yet")
 
-    st.divider()
+    st.markdown("---")
+    st.markdown("**Data controls**")
     st.caption("Read-only analytics")
     st.caption("DuckDB guardrails active")
 
-tab_ask, tab_sim = st.tabs(["Ask the Data", "Scenario Simulator"])
-
-with tab_ask:
+if st.session_state.active_section == "Ask the Data":
     st.markdown(
+        '<div class="workspace-header">'
         '<div class="brand-row"><div class="brand-mark">Z</div>'
-        '<div><div class="brand-name">Zippto CFO Workspace</div>'
-        '<div class="workspace-subtitle">Night Owl executive analytics</div></div></div>',
+        '<div><div class="brand-name">CFO Workspace</div>'
+        '<div class="workspace-subtitle">Night Owl executive analytics</div></div></div>'
+        '<div class="session-pill">SESSION-ONLY MEMORY</div>'
+        '</div>',
         unsafe_allow_html=True,
     )
     st.markdown(
@@ -100,8 +236,10 @@ with tab_ask:
 
     if not st.session_state.chat_messages:
         st.caption("Suggested starting points")
-        prompt_cols = st.columns(len(QUICK_PROMPTS))
-        for col, quick in zip(prompt_cols, QUICK_PROMPTS):
+        first_row = st.columns(3)
+        second_row = st.columns(2)
+        prompt_slots = list(zip(first_row, QUICK_PROMPTS[:3])) + list(zip(second_row, QUICK_PROMPTS[3:]))
+        for col, quick in prompt_slots:
             if col.button(quick, use_container_width=True):
                 st.session_state.pending_prompt = quick
 
@@ -150,6 +288,5 @@ with tab_ask:
         st.session_state.chat_messages.append(
             {"role": "assistant", "content": result.answer}
         )
-
-with tab_sim:
+else:
     simulator.render()
