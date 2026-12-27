@@ -1,0 +1,12 @@
+{
+  "summary_rows_verified": 11,
+  "weekly_rows_verified": 8,
+  "method": "Existing notebook rerun, 2,000 seeded bootstrap draws",
+  "exploratory_week8_minus_week1": {
+    "treatment_change": -0.024172907384586217,
+    "control_change": 0.004879915797531336,
+    "difference_in_changes": -0.029052823182117556,
+    "welch_p_value": 1.6914921274240093e-12
+  },
+  "note": "Exploratory endpoint comparison, not a prespecified linear trend test."
+}

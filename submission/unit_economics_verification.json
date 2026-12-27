@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "eligible_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "fixed_cost": 2060800.0,
+  "night_variable_cm": 1345697.8102,
+  "night_cm_after_fixed": -715102.1897999999,
+  "checked": [
+    "order eligibility",
+    "hourly rider schedule",
+    "store-night calendar",
+    "city",
+    "store",
+    "hour",
+    "daypart",
+    "fixed allocation"
+  ]
+}

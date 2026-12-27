@@ -1,0 +1,19 @@
+{
+  "local_links_checked": 67,
+  "missing_links": [],
+  "answer_rows": 12,
+  "pdfs": {
+    "CFO_Memo": {
+      "pages": 1,
+      "size": "A4",
+      "bytes": 36846,
+      "image_objects": 0
+    },
+    "Final_Analysis_Report": {
+      "pages": 8,
+      "size": "A4",
+      "bytes": 139822,
+      "image_objects": 4
+    }
+  }
+}

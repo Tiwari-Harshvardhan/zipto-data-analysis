@@ -9,8 +9,9 @@
   four dashboards, action references and packaged workbook equality.
 - The validator also checks the order cube and assignment totals against
   the reconciliation output.
-- The city filter was exercised in Tableau during development. Other
-  interactions require the additional checks in the handoff.
+- The city filter was exercised in Tableau during development and with
+  Hyderabad on the public view during the submission audit. All four public
+  tabs rendered. Other hosted interactions were not exhaustively tested.
 
 The workbook uses native filter controls for time, city, hour band, period
 and experiment group. A separate parameter selector is not included.
@@ -18,8 +19,23 @@ An attempted GMV-basis parameter produced an unreliable city chart in Tableau,
 so the verified net-GMV chart was retained.
 
 The installed application was Tableau Public Desktop. Tableau Desktop
-Professional and the hosted Tableau Public rendering environment were not
-separately tested. No workbook has been published.
+Professional was not separately tested. The published view was accessible at
+the [Tableau Public URL](https://public.tableau.com/app/profile/harshvardhan.tiwari1777/viz/Zippto_Night_Owl/ZipptoNightOwlExecutiveOverview)
+during the submission audit. The audit did not republish the workbook.
+
+## Dashboard coverage
+
+| Dashboard | Worksheets and controls |
+|---|---|
+| Executive Overview | Delivered orders, net GMV, AOV, contribution per order, city and weekly trends |
+| Midnight Operations & Profitability | Orders by hour, city and store night margin, on-time delivery, refund rate, rider and fixed costs |
+| Free Delivery Experiment | Night orders per assigned user, conversion, purchaser AOV, contribution before store cost, weekly lift and experiment-group filter |
+| Customer Intelligence & Demand Forecast | Day repeat rate, night cohort retention, demand forecasts, interval bounds and break-even views |
+
+The workbook contains city, week, hour-band, period and experiment-group
+filters where applicable. The hosted city filter was changed to Hyderabad
+and the order and margin views updated. The structural validator checks action
+references; individual hosted action combinations remain untested.
 
 ## Reconciled totals
 

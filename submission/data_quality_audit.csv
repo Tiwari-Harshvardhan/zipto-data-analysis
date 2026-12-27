@@ -1,0 +1,27 @@
+metric,value
+Raw transaction rows,340249.0
+Exact duplicate rows before city normalization,1133.0
+Rows after city normalization and exact deduplication,338094.0
+Exact duplicates after city normalization,2155.0
+Conflicting original rows removed by order ID,1497.0
+Total duplicate rows removed,3652.0
+Raw rows marked test,917.0
+Raw refund rows,10128.0
+Raw refunded GMV absolute,3414789.1399999997
+Deduplicated rows marked test,904.0
+"Rows after original-ID deduplication, refunds retained",336597.0
+Test rows after original-ID deduplication,900.0
+Non-test cancelled originals,8661.0
+Deduplicated non-test refund rows,10055.0
+Valid delivered orders,316981.0
+Final cleaned analytical orders,316981.0
+Raw UTC Z rows,102224.0
+Raw naive timestamp rows,238025.0
+Raw duplicate order IDs (distinct IDs),3702.0
+Conflicting order IDs after normalized exact deduplication,1547.0
+Matched refund rows,10055.0
+Unmatched refund rows,0.0
+"Refunded GMV absolute, deduplicated non-test",3390392.5
+Cleaned linked refunded GMV,3390392.5
+Post-launch delivered orders,173726.0
+Post-launch night orders,29343.0

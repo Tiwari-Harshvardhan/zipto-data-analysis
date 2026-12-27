@@ -1,0 +1,117 @@
+{
+  "metrics": {
+    "Raw transaction rows": 340249,
+    "Exact duplicate rows before city normalization": 1133,
+    "Rows after city normalization and exact deduplication": 338094,
+    "Exact duplicates after city normalization": 2155,
+    "Conflicting original rows removed by order ID": 1497,
+    "Total duplicate rows removed": 3652,
+    "Raw rows marked test": 917,
+    "Raw refund rows": 10128,
+    "Raw refunded GMV absolute": 3414789.1399999997,
+    "Deduplicated rows marked test": 904,
+    "Rows after original-ID deduplication, refunds retained": 336597,
+    "Test rows after original-ID deduplication": 900,
+    "Non-test cancelled originals": 8661,
+    "Deduplicated non-test refund rows": 10055,
+    "Valid delivered orders": 316981,
+    "Final cleaned analytical orders": 316981,
+    "Raw UTC Z rows": 102224,
+    "Raw naive timestamp rows": 238025,
+    "Raw duplicate order IDs (distinct IDs)": 3702,
+    "Conflicting order IDs after normalized exact deduplication": 1547,
+    "Matched refund rows": 10055,
+    "Unmatched refund rows": 0,
+    "Refunded GMV absolute, deduplicated non-test": 3390392.5,
+    "Cleaned linked refunded GMV": 3390392.5,
+    "Post-launch delivered orders": 173726,
+    "Post-launch night orders": 29343
+  },
+  "city_variants": [
+    {
+      "original_spelling": "BLR",
+      "normalized_city": "Bengaluru",
+      "rows": 11501
+    },
+    {
+      "original_spelling": "Bangalore",
+      "normalized_city": "Bengaluru",
+      "rows": 11578
+    },
+    {
+      "original_spelling": "Bengaluru",
+      "normalized_city": "Bengaluru",
+      "rows": 80300
+    },
+    {
+      "original_spelling": "Bombay",
+      "normalized_city": "Mumbai",
+      "rows": 15687
+    },
+    {
+      "original_spelling": "Gurgaon",
+      "normalized_city": "Gurugram",
+      "rows": 9228
+    },
+    {
+      "original_spelling": "Gurugram",
+      "normalized_city": "Gurugram",
+      "rows": 42640
+    },
+    {
+      "original_spelling": "Hyd",
+      "normalized_city": "Hyderabad",
+      "rows": 9035
+    },
+    {
+      "original_spelling": "Hyderabad",
+      "normalized_city": "Hyderabad",
+      "rows": 42111
+    },
+    {
+      "original_spelling": "Mumbai",
+      "normalized_city": "Mumbai",
+      "rows": 72839
+    },
+    {
+      "original_spelling": "bengaluru ",
+      "normalized_city": "Bengaluru",
+      "rows": 11624
+    },
+    {
+      "original_spelling": "gurugram",
+      "normalized_city": "Gurugram",
+      "rows": 9088
+    },
+    {
+      "original_spelling": "hyderabad ",
+      "normalized_city": "Hyderabad",
+      "rows": 9041
+    },
+    {
+      "original_spelling": "mumbai",
+      "normalized_city": "Mumbai",
+      "rows": 15577
+    }
+  ],
+  "timestamp_sources": [
+    {
+      "source_system": "app",
+      "naive": 238025,
+      "utc_z": 0
+    },
+    {
+      "source_system": "legacy_pos",
+      "naive": 0,
+      "utc_z": 102224
+    }
+  ],
+  "normalized_city_counts": {
+    "Bengaluru": 115003,
+    "Mumbai": 104103,
+    "Gurugram": 60956,
+    "Hyderabad": 60187
+  },
+  "launch_ist": "2026-09-28 00:00:00",
+  "night_rule": "00:00 inclusive to 04:00 exclusive IST"
+}

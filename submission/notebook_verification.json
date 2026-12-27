@@ -1,0 +1,9 @@
+{
+  "questions_checked": 12,
+  "status": "passed",
+  "differences": [
+    "Q6 uses refund-adjusted contribution in the published economics; the notebook uses original GMV.",
+    "Q7 ranking agrees, while refund-adjusted city margins differ.",
+    "Q10 notebook counts exact duplicates only; the EDA also removes conflicting original IDs."
+  ]
+}
